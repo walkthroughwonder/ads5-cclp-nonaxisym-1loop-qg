@@ -1,0 +1,445 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{slashed}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=teal!60!black,
+  urlcolor=blue!55!black,
+  pdftitle={Non-Axisymmetric One-Loop Quantum Gravity in 5D Kerr-Newman-AdS5 (CCLP)},
+  pdfauthor={Edwin Rosero}
+}
+
+\captionsetup{font=small,labelfont=bf}
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\AdS}{\mathrm{AdS}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\Uone}{\mathrm{U}(1)}
+\newcommand{\PT}{\mathcal{PT}}
+\newcommand{\DW}{\mathrm{DW}}
+\newcommand{\cov}{\mathrm{cov}}
+\newcommand{\dec}{\mathrm{dec}}
+\newcommand{\phys}{\mathrm{phys}}
+\newcommand{\CS}{\mathrm{CS}}
+\newcommand{\BHIT}{\mathrm{BHIT}}
+\newcommand{\Sch}{\mathrm{Sch}}
+\newcommand{\RS}{\mathrm{RS}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\tr}{\operatorname{tr}}
+
+\title{\vspace{-1.1cm}\Large\textbf{Non-Axisymmetric One-Loop Quantum Gravity in Five-Dimensional Kerr--Newman--$\AdS_5$ (CCLP): Chern--Simons Chiral $\SU(2)_L \times \SU(2)_R$ Splitting, Spherically Symmetric $\PT$-Exceptional Points, Higher-Multipole Black-Resonator Superradiant Onset, and Two-Dimensional $1/16$-BPS Gravitino Towers}}
+
+\author{Edwin Rosero\thanks{Independent researcher. Code: \href{https://github.com/walkthroughwonder/ads5-cclp-nonaxisym-1loop-qg}{\texttt{github.com/walkthroughwonder/ads5-cclp-nonaxisym-1loop-qg}} (Zenodo pending).}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-0.35cm}
+
+\begin{abstract}
+One-loop quantum-gravity analyses of five-dimensional minimal $\mathcal{N}=2$ gauged supergravity black holes (the Chong--Cveti\v{c}--L\"u--Pope, or CCLP, family) have hitherto been restricted to the axisymmetric sector $(m_\phi, m_\psi) = (0,0)$, leaving open the full $\SO(4) = \SU(2)_L \times \SU(2)_R$ rotational spectrum, the origin of the complex-conjugate $n_\tau = 1$ pair $m_{2,3}$ discovered in Paper~IV, higher-multipole ($\ell \ge 2$) black-resonator superradiant bifurcations, and non-axisymmetric $1/16$-BPS gravitino descendants. We build a zero-finite-difference, 20-component bosonic DeWitt $R_\xi$ and 20-component fermionic Rarita--Schwinger 2D spectral solver for arbitrary $(n_\tau, m_\phi, m_\psi)$ using a parallelizing $\SU(2)$ Maurer--Cartan frame that simultaneously diagonalizes all three singular coordinate axes (horizon bolt $r=r_+$, $\theta=0$, and $\theta=\pi/2$) in stretched bolt-to-infinity compactified coordinates with exact $\AdS_5$ normalizable decay $(1-y^2)^2$, cross-checked against a zero-shared-code 3-component chiral 1D radial ODE benchmark (9--10 digit parity) and 5-corner $(\xi_g,\xi_A)\in[0.4,2.5]^2$ gauge-invariance audits.
+
+Five quantitative results emerge:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Chern--Simons chiral $\SU(2)_L \times \SU(2)_R$ splitting and the BMPV $\AdS_5$-regulator limit:} Even on completely static, spherically symmetric 5D Reissner--Nordstr\"om--$\AdS_5$ ($a=b=0$), the $\mathcal{N}=2$ Chern--Simons coupling reduces the $\SU(2)_R$ ($\chi=+1$) and $\SU(2)_L$ ($\chi=-1$) rotational sectors to a closed 3-component 1D ODE on $(h_{04}, h_{14}, a_4)$ whose sole chiral distinction is the effective photon mass shift $\Delta m_{\CS}^2(r;\chi) = +8\chi k_{\CS} q/r^4$. The rotational zero-mode slopes obey the exact zero-parameter law $\lim_{T_H\to 0}\lambda_{\SU(2)_{L,R}}^{(n_\tau=1)}/T_H = 16\pi^2 I_{L,R}(r_*)/(S_* r_*^2) = 32 G_5 I_{L,R}(r_*)/r_*^5$ (verified to $0.004\%$--$0.76\%$ across $r_*/L \in \{0.60, 0.80, 1.00\}$ with $I_L/I_R = 22.18\times, 10.75\times, 6.76\times$). As $r_*/L \to 0$, $I_L(r_*) \to \pi L^4/(2 G_5)$ remains finite---the $\AdS_5$-regulated remnant of the flat-space BMPV $\Omega_L \equiv 0$ flat direction---so $I_L/I_R \sim \frac{4}{3}(L/r_*)^4$ diverges.
+  \item \textbf{Spherically symmetric ($a=b=0$) chiral Chern--Simons $\PT$-EP resolving Paper~IV's $m_{2,3}$:} Because $\chi=-1$ generates a tachyonic $-8q/r^4$ shift on $a_4$, the steep $\SU(2)_L$ zero mode collides with the lowest $j_L=1$ bulk mode at a genuine, $R_\xi$-invariant, spherically symmetric $\PT$-breaking exceptional point at $T_{\mathrm{EP}}^{\CS} = 3.13366\times 10^{-4}$ ($r_*=0.80$; two-sided square-root fit $R^2 = 0.9999995$, continuum covariant Petermann factor $K_P^{\cov}: 1.031 \to 1362.5$, covariant overlap $0.99946$, 2D 5-corner $R_\xi$ spread $1.47\times 10^{-5}$, exact $K_{\cov}$ ghost gap $3.867$). Tracking this triplet onto rotating $1/16$-BPS CCLP identifies it directly as Paper~IV's complex pair $m_{2,3}$: strictly degenerate across $(0,0)=(+1,-1)=(-1,+1)$ on equal-spin $(0.25,0.25)$ ($1.25\times 10^{-6}$ spread) and asymmetrically lifted ($|\Delta\lambda|=0.2892$) on unequal-spin $(0.20,0.35)$.
+  \item \textbf{True higher-multipole ($\ell=2,3,4$) 5D black-resonator superradiant onset tower:} In stationary ($n_\tau=0$) vacuum Kerr--$\AdS_5$ ($r_+=0.50, a=b$), the $\ell=1$ $\SO(4,2)$ dipole boost $(+1,0)$ crosses zero at $a_c^{(1)} = 0.250000$ ($\Omega_H L = 1.000000$, $|\Omega_H L - 1|=9.5\times 10^{-8}$), followed monotonically by genuine higher-multipole black-resonator bifurcations at $\ell=2$ $(+1,+1)=(+2,0)$ ($a_c^{(2)} = 0.379132$, $\Omega_H L = 1.203621$, degeneracy $1.27\times 10^{-9}$, 5-corner $R_\xi$ spread $2.40\times 10^{-6}$, $K_{\cov}$ ghost gap $3.985$), $\ell=3$ $(+2,+1)$ ($a_c^{(3)} = 0.430395$, $\Omega_H L = 1.236086$), and $\ell=4$ $(+2,+2)$ ($a_c^{(4)} = 0.452450$, $\Omega_H L = 1.243784$). Turning on charge $q=0.15$ yields a gravito-electromagnetic $\ell=2$ onset at $a_c^{(2)} = 0.245349$ ($\Omega_H L = 1.253529$, $a_{\mathrm{frac}} = 0.0836$, degeneracy $6.91\times 10^{-10}$, 5-corner $R_\xi$ spread $1.36\times 10^{-6}$), while unequal spins $(a,b)=(0.28,0.21)$ split the multiplet cleanly: $\lambda_{(+2,0)} = -1.3706 < \lambda_{(+1,+1)} = +0.1765 < \lambda_{(0,+2)} = +1.0851$.
+  \item \textbf{Honest stationary charged $n_\tau=0$ $\PT$-EP falsification:} Unlike 4D Kerr--Newman--$\AdS_4$ (Paper~VII), stationary $n_\tau=0$ charged 5D CCLP exhibits zero discrete sub-continuum $\PT$-EPs; all $n_\tau=0$ complex pairs sit above the $\AdS_5$ Maxwell continuum edge $\lambda_{\mathrm{cont}}=1$ and drift monotonically toward $1$ under grid stretching ($1.116\pm 0.013\ii \to 1.088\pm 0.008\ii$, $a_{\mathrm{frac}} \to 0.95$).
+  \item \textbf{Two-dimensional $(m_\phi, m_\psi)$ $1/16$-BPS gravitino selection rule and bulk descendant tower:} Pinning all three signs of the 5D supercovariant derivative via off-shell local-SUSY intertwining ($4.37\times 10^{-14}$ vs.\ $\ge 0.368$ on flipped signs), we verify on unequal-spin CCLP $(0.20,0.35)$ that the horizon-localized $\SU(1,1|1)$ zero mode exists uniquely at $(+\frac{1}{2},+\frac{1}{2})$ ($|n_\tau|\ge\frac{3}{2}$ only; $n_\tau=\pm\frac{1}{2}$ gapped at $1.57$), whereas the entire negative quadrant $(-\frac{1}{2}-k_1, -\frac{1}{2}-k_2)$ ($k_1+k_2\ge 1$) carries a bulk-peaked ($r_{\mathrm{pk}} = 1.81$--$2.28$), $\Gamma$-traceless ($g_{\mathrm{tr}} = 9.7\times 10^{-5}$--$9.7\times 10^{-4}$), $r_{\max}$-converged 2D supercurrent/BPS-letter tower present at all $n_\tau \in \mathbb{Z}+\frac{1}{2}$ (hence contributing $0\ln T_H$ to the $1/16$-BPS index), persisting intact on the exact complexified finite-$T_H$ supersymmetric CCLP saddle ($\beta(\Omega_1+\Omega_2-2\Phi_{\BHIT}+1)=2\pi\ii$).
+\end{enumerate}
+\end{abstract}
+
+\tableofcontents
+
+\section{Introduction}
+
+Low-temperature one-loop quantum corrections to near-BPS black-hole entropy in five-dimensional $\AdS_5$ minimal $\mathcal{N}=2$ gauged supergravity \cite{Chong2005,Gutowski2004a,Gutowski2004b,Gauntlett2003,CaboBizet2018,Cassani2019,Boruch2022,Iliesiu2022,Kolanowski2024} provide a direct gravitational laboratory for the microscopic $1/16$-BPS superconformal index of four-dimensional $\mathcal{N}=4$ super-Yang--Mills \cite{Kinney2005}. In Paper~IV \cite{Rosero2026IV} and Paper~VI \cite{Rosero2026VI} of this series \cite{Rosero2026I,Rosero2026II,Rosero2026III,Rosero2026IV,Rosero2026V,Rosero2026VI,Rosero2026VII,Rosero2026VIII}, we developed exact 20-component (minimal CCLP) and 32-component (three-charge STU) DeWitt $R_\xi$ bosonic and 20-/28-component Rarita--Schwinger fermionic spectral solvers on rotating $\AdS_5$ black holes. Those axisymmetric $(m_\phi,m_\psi)=(0,0)$ investigations resolved the $\SU(1,1|1)$ super-Schwarzian zero modes, verified exact holonomy-shifted Bose--Fermi pairing on the complexified finite-$T_H$ supersymmetric saddle, and falsified a finite-$r_{\max}$ box bubble in $n_\tau=3$, yet left four foundational non-axisymmetric questions wide open:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Chiral Chern--Simons rotational splitting:} How does the parity-odd 5D Chern--Simons term $\frac{1}{3\sqrt{3}} F \wedge F \wedge A$ split the $\SO(4) = \SU(2)_L \times \SU(2)_R$ rotational zero-mode sextuplet, even on completely static, spherically symmetric 5D Reissner--Nordstr\"om--$\AdS_5$ ($a=b=0$)? And what is the origin of the mysterious, gauge-invariant, complex-conjugate $n_\tau = 1$ pair $m_{2,3}$ observed in Paper~IV \cite{Rosero2026IV}?
+  \item \emph{True $\ell \ge 2$ black-resonator bifurcations:} In Paper~VII \cite{Rosero2026VII} (4D Kerr--Newman--$\AdS_4$), the lowest stationary ($n_\tau=0, m_\phi=\pm 1$) instability at $\Omega_H L = 1$ was identified as an $\ell=1$ $\SO(3,2)$ center-of-mass dipole boost \cite{Hawking1999}. Can a full-graviton 2D DeWitt $R_\xi$ eigensolver directly resolve the \emph{genuine higher-multipole} ($\ell = 2, 3, 4$) 5D black-resonator / grey-galaxy superradiant onset bifurcations \cite{Kunduri2006Tensor,Dias2015,Kim2023} cleanly above $\Omega_H L = 1$?
+  \item \emph{Stationary charged 5D $\PT$-EPs:} Does non-axisymmetric 5D CCLP possess a stationary ($n_\tau=0$) charged $\PT$-breaking exceptional point analogous to 4D Paper~VII ($a_{\mathrm{EP}} = 0.2462$), or does the 5D $\PT$-EP mechanism move to a different sector?
+  \item \emph{Two-dimensional $1/16$-BPS gravitino descendants:} In 4D $1/4$-BPS Kerr--Newman--$\AdS_4$ (Paper~VII), a single holomorphic derivative $\partial_+$ on $S^2$ generated a 1D bulk supercurrent gravitino tower at $m_\phi = -\frac{3}{2}, -\frac{5}{2}, \dots$. On $S^3 \subset \mathbb{C}^2$, two independent holomorphic derivatives $(\partial_1, \partial_2)$ commute with the $1/16$-BPS supercharge $Q$: does 5D CCLP exhibit an entire 2D bulk gravitino descendant lattice across $(m_\phi, m_\psi)$?
+\end{enumerate}
+
+In this paper (Paper~IX), we answer all four questions via five standalone computational gates (\texttt{P9-00}--\texttt{P9-04}) and a 100\% JSON-driven publication figure (\texttt{P9-05}). All findings reported here are reproducible numerical and symbolic results from the accompanying open-source suite, presented as explicit self-consistent evidence open for independent scrutiny rather than claims of peer-reviewed proof. Code authoring, symbolic algebra cross-checks, and manuscript verification were assisted by Google Gemini AI.
+
+\section{5D CCLP Geometry, Non-Axisymmetric DeWitt \texorpdfstring{$R_\xi$}{R-xi} Algebra, and the 3-Axis Maurer--Cartan Basis}
+\label{sec:architecture}
+
+\subsection{Background Action, Field Equations, and Co-Rotating Bolt Frequencies}
+
+Minimal 5D $\mathcal{N}=2$ gauged supergravity has bosonic Lorentzian action (with $16\pi G_5$ normalized out of the equations of motion and $\AdS_5$ inverse radius $g = 1/L = 1$):
+\begin{equation}
+  S_{\mathrm{bos}} = \frac{1}{16\pi G_5}\int \dd^5 x \sqrt{-g}\left(R + 12 g^2 - \frac{1}{4} F_{\mu\nu} F^{\mu\nu}\right)
+  + \frac{1}{16\pi G_5}\frac{1}{3\sqrt{3}}\int F \wedge F \wedge A,
+  \label{eq:action5d}
+\end{equation}
+yielding the Einstein and Maxwell--Chern--Simons field equations (trace-reversed Ricci form in $D=5$, where $\frac{1}{2(D-2)} = \frac{1}{6}$, and Lorentzian Levi-Civita convention $\epsilon_{01234}=+1, \epsilon^{01234}=-1$):
+\begin{align}
+  R_{ab} + 4 g^2 \eta_{ab} - \frac{1}{2}\left(F_{ac} F_b{}^c - \frac{1}{6}\eta_{ab} F_{cd} F^{cd}\right) &= 0,
+  \label{eq:einstein5d}\\
+  \nabla_a F^{ab} + \frac{1}{4\sqrt{3}}\epsilon^{bcdef} F_{cd} F_{ef} &= 0, \qquad \dd F = 0.
+  \label{eq:maxcs5d}
+\end{align}
+Under Euclidean Wick rotation $t = -\ii\tau$ ($\eta_{ab} = \delta_{ab}$, $A_0^E = -\ii A_t$, $F_{01}^E = -\ii F_{t1}$, $\epsilon_E^{01234} = +1$), the Chern--Simons source in~\eqref{eq:maxcs5d} acquires a factor of $-\ii$: $\nabla_a F^{ab} - \frac{\ii}{4\sqrt{3}}\epsilon_E^{bcdef} F_{cd} F_{ef} = 0$. On the general non-extremal CCLP metric with parameters $(r_+, a, b, q)$ \cite{Chong2005}, we implement cancellation-free evaluation of $\Delta_r(r)$ factored analytically around $r_+$ via $w = (r-r_+)(r+r_+)$ and exact second-order complex Taylor jets (\texttt{ComplexJet2}, zero finite differences), verifying~\eqref{eq:einstein5d}--\eqref{eq:maxcs5d} to $\le 1.78\times 10^{-14}$ across unequal-spin CCLP, equal-spin CCLP, static 5D RN--$\AdS_5$, and vacuum Kerr--$\AdS_5$ (Gate~\texttt{P9-00A}, Table~\ref{tab:oracles}).
+
+For non-axisymmetric perturbations $\propto e^{k_t \tau + \ii m_\phi \phi + \ii m_\psi \psi}$ in Euclidean Boyer--Lindquist coordinates $(\tau,\phi,\psi)$, regularity at the smooth Euclidean horizon bolt $r \to r_+$ with co-rotating Matsubara frequency $n_\tau \in \mathbb{Z}$ (bosons) or $\mathbb{Z}+\frac{1}{2}$ (fermions) uniquely fixes
+\begin{equation}
+  k_t = \ii n_\tau \kappa - \Omega_1 m_\phi - \Omega_2 m_\psi, \qquad k_\phi = \ii m_\phi, \qquad k_\psi = \ii m_\psi,
+  \label{eq:corot_kt}
+\end{equation}
+where $\kappa = 2\pi T_H$ and $\Omega_{1,2}$ are the non-rotating horizon angular velocities. Notice that at $n_\tau = 0$, the Lorentzian frequency $\omega = -k_t = m_\phi \Omega_1 + m_\psi \Omega_2$ sits precisely on the superradiant onset threshold $\omega = m_\phi \Omega_1 + m_\psi \Omega_2$.
+
+\subsection{Zero-FD 20-Component DeWitt \texorpdfstring{$R_\xi$}{R-xi} Operator and Non-Commuting Intertwining}
+
+Expanding the 20 bosonic fluctuations $\Phi = (h_{ab}, a_c)$ ($15$ symmetric metric components + $5$ gauge-field components) with respect to the unrotated indefinite DeWitt supermetric $\mathcal{G}_{\DW}^{abcd} = \frac{1}{2}(\eta^{ac}\eta^{bd} + \eta^{ad}\eta^{bc} - \eta^{ab}\eta^{cd})$ (and $\eta^{ab}$ on $a_c$; Gibbons--Hawking--Perry conformal rotation \cite{Gibbons1978} applies strictly to the path-integral contour, leaving the generalized eigenvalue problem $\mathcal{O}\Phi = \lambda\Phi$ in $\mathcal{G}_{\DW}^{-1}\delta^2 S$ identical), we form the two-parameter covariant $R_\xi$ operator directly from pointwise analytically composed PDE coefficients (zero finite differences):
+\begin{align}
+  \mathcal{B}_{\cov}(\Phi) &= \begin{pmatrix} \nabla^c h_{cb} - \frac{1}{2}\nabla_b h - F_{bc} a^c \\ \nabla^c a_c \end{pmatrix}, &
+  \mathcal{G}_{\mathrm{lift}}(\xi, \Lambda) &= \begin{pmatrix} \nabla_a \xi_b + \nabla_b \xi_a \\ \nabla_c \Lambda + F_{dc} \xi^d \end{pmatrix}, \\
+  \mathcal{O}_{\cov}(\xi_g, \xi_A) &:= \mathcal{O}_{\phys} - \mathcal{G}_{\mathrm{lift}}\,\Xi_{\mathrm{GF}}\,\mathcal{B}_{\cov}, &
+  \mathcal{K}_{\cov} &:= -\mathcal{B}_{\cov}\,\mathcal{G}_{\mathrm{lift}},
+  \label{eq:ocov_kcov}
+\end{align}
+with $\Xi_{\mathrm{GF}} = \operatorname{diag}(\xi_g \mathbf{1}_5, \xi_A)$. Because $\mathcal{O}_{\phys}\mathcal{G}_{\mathrm{lift}} \equiv 0$ and $\mathcal{B}_{\cov}\mathcal{O}_{\phys} \equiv 0$ identically on-shell, $\mathcal{O}_{\cov}$ satisfies the exact \emph{non-commuting} gauge-intertwining relation (ordering critical whenever $\xi_g \neq \xi_A$ and $F \neq 0$, as established in Papers~VII--VIII \cite{Rosero2026VII,Rosero2026VIII}):
+\begin{equation}
+  \mathcal{B}_{\cov}\,\mathcal{O}_{\cov}(\xi_g, \xi_A) = \mathcal{K}_{\cov}\,\Xi_{\mathrm{GF}}\,\mathcal{B}_{\cov}.
+  \label{eq:noncomm_intertw}
+\end{equation}
+Table~\ref{tab:oracles} verifies all three algebraic identities at $(\xi_g,\xi_A)=(0.4, 2.5)$ to $1.3\times 10^{-12}$--$2.9\times 10^{-11}$ across four non-axisymmetric $(n_\tau, m_\phi, m_\psi)$ sectors on unequal-spin CCLP.
+
+\subsection{Parallelizing \texorpdfstring{$\SU(2)$}{SU(2)} Maurer--Cartan 3-Axis Helicity-Frobenius Basis}
+
+In 5D CCLP Hopf coordinates $(r, \theta, \phi, \psi)$, non-axisymmetric perturbations encounter \emph{three} distinct singular coordinate axes: the horizon bolt $r = r_+$, the $\phi$-axis $\theta = 0$, and the $\psi$-axis $\theta = \pi/2$. Crucially, the single $\theta$-dependent unitary coframe rotation $U_5(\theta)$ mapping $(e^0, e^1, e^2, e^3, e^4)$ to
+\begin{equation}
+  \begin{pmatrix}
+    V_{(+),\mathrm{bolt}} \\ V_{(-),\mathrm{bolt}} \\ V_{(+),S^3} \\ V_{(-),S^3} \\ V_{(3),S^3}
+  \end{pmatrix}
+  =
+  \begin{pmatrix}
+    -\frac{\ii}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 & 0 & 0 \\
+    +\frac{\ii}{\sqrt{2}} & \frac{1}{\sqrt{2}} & 0 & 0 & 0 \\
+    0 & 0 & \frac{1}{\sqrt{2}} & +\frac{\ii\cos\theta}{\sqrt{2}} & -\frac{\ii\sin\theta}{\sqrt{2}} \\
+    0 & 0 & \frac{1}{\sqrt{2}} & -\frac{\ii\cos\theta}{\sqrt{2}} & +\frac{\ii\sin\theta}{\sqrt{2}} \\
+    0 & 0 & 0 & \sin\theta & \cos\theta
+  \end{pmatrix}
+  \begin{pmatrix} V_0 \\ V_1 \\ V_2 \\ V_3 \\ V_4 \end{pmatrix}
+  \label{eq:maurer_cartan_U5}
+\end{equation}
+simultaneously diagonalizes the leading centrifugal operator on \emph{all three axes}. Because both the spin-connection sign $\omega_{4,4,2}\cos\theta$ and the $U_5$ phase flip together between $\theta\to 0$ and $\theta\to\pi/2$, every induced 20-component field $\Phi_A^{\mathrm{hel}}$ carries exact integer helicities $(b_A, s_A) \in \{-2,-1,0,+1,+2\}^2$ with the \emph{same} angular helicity $s_A$ at both $\theta=0$ and $\theta=\pi/2$:
+\begin{equation}
+  \Phi_A^{\mathrm{hel}}(y, \theta) = y^{|n_\tau + b_A|} (1 - y^2)^2 \sin^{|m_\phi + s_A|}\theta\, \cos^{|m_\psi + s_A|}\theta\,\tilde{\Phi}_A(y, \cos 2\theta).
+  \label{eq:frob_factor}
+\end{equation}
+Here $y \in (0, 1)$ is discretized on folded Chebyshev--Lobatto nodes enforcing exact even/odd parity at the bolt $y=0$, mapped smoothly to $r \in (r_+, \infty)$ via the stretched compactification
+\begin{equation}
+  r(y) = r_+ + \sigma_r |r_+| \frac{y^2}{1 - y^2} e^{\alpha y^2},
+  \label{eq:stretched_map}
+\end{equation}
+while $x = \cos(2\theta) \in (-1, 1)$ uses interior Chebyshev--Gauss nodes and all derivatives of $U_{20}^{-1}(\theta)$ and the Frobenius factors are applied analytically via the product rule. In $\AdS_5$, the volume measure $\sqrt{g}\,\dd r \sim r^3 \dd r$ requires frame components to decay faster than $r^{-2}$ for $L^2$ normalizability ($a_b \sim r^{-3}$, $h_{ab} \sim r^{-4}$); the quadratic UV factor $(1-y^2)^2 \sim r^{-2}$ in~\eqref{eq:frob_factor} eliminates both $r^0$ and $r^{-1}$ non-normalizable sources cleanly without any finite-$r_{\max}$ cutoff. Setting $\alpha \in [6, 11]$ smoothly bridges up to eight orders of magnitude between a $T_H \sim 10^{-5}$ near-extremal throat and asymptotic $\AdS_5$. Gate~\texttt{P9-00D} verifies exact 13-digit $\SO(4)$ ladder degeneracy across all five static vacuum Schwarzschild--$\AdS_5$ sectors $(0,0), (\pm 1,\mp 1), (\pm 1,\pm 1)$ ($\lambda = 1.208099260014$, relative spread $6.84\times 10^{-13}$).
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \caption{Gate~\texttt{P9-00} non-circular verification oracles for the 5D general-$(n_\tau, m_\phi, m_\psi)$ DeWitt $R_\xi$ core. Algebraic oracles are evaluated on unequal-spin CCLP ($a=0.20, b=0.35, q=q_*, T_H=10^{-2}$) at $(\xi_g,\xi_A)=(0.4, 2.5)$.}
+  \label{tab:oracles}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Oracle / Sector $(n_\tau, m_\phi, m_\psi)$ & Residual 1 & Residual 2 & Residual 3 \\
+    \midrule
+    Unequal CCLP $(0.20,0.35,q_*)$ & $\mathrm{Ein} = 1.02\times 10^{-14}$ & $\mathrm{MaxCS} = 4.50\times 10^{-15}$ & $\mathrm{Bia} = 6.66\times 10^{-16}$ \\
+    Equal CCLP $(0.25,0.25,q_*)$ & $\mathrm{Ein} = 1.78\times 10^{-14}$ & $\mathrm{MaxCS} = 3.72\times 10^{-15}$ & $\mathrm{Bia} = 4.44\times 10^{-16}$ \\
+    Static RN--$\AdS_5$ $(0.8,0.9)$ & $\mathrm{Ein} = 8.44\times 10^{-15}$ & $\mathrm{MaxCS} = 3.55\times 10^{-15}$ & $\mathrm{Bia} = 9.86\times 10^{-32}$ \\
+    Vacuum Kerr--$\AdS_5$ $(0.30,0.45)$ & $\mathrm{Ein} = 9.77\times 10^{-15}$ & $\mathrm{MaxCS} = 0$ & $\mathrm{Bia} = 0$ \\
+    \midrule
+    Alg.\ $(0, +1, 0)$ & $\mathcal{O}_{\phys}\mathcal{G}=2.71\times 10^{-11}$ & $\mathcal{B}_{\cov}\mathcal{O}_{\phys}=1.62\times 10^{-12}$ & $\mathcal{B}\mathcal{O}_{\cov}-\mathcal{K}\Xi\mathcal{B}=2.81\times 10^{-11}$ \\
+    Alg.\ $(1, +1, -1)$ & $\mathcal{O}_{\phys}\mathcal{G}=2.34\times 10^{-11}$ & $\mathcal{B}_{\cov}\mathcal{O}_{\phys}=1.62\times 10^{-12}$ & $\mathcal{B}\mathcal{O}_{\cov}-\mathcal{K}\Xi\mathcal{B}=2.91\times 10^{-11}$ \\
+    Alg.\ $(0, +2, 0)$ & $\mathcal{O}_{\phys}\mathcal{G}=2.19\times 10^{-11}$ & $\mathcal{B}_{\cov}\mathcal{O}_{\phys}=1.32\times 10^{-12}$ & $\mathcal{B}\mathcal{O}_{\cov}-\mathcal{K}\Xi\mathcal{B}=2.76\times 10^{-11}$ \\
+    Alg.\ $(1, +2, -1)$ & $\mathcal{O}_{\phys}\mathcal{G}=2.04\times 10^{-11}$ & $\mathcal{B}_{\cov}\mathcal{O}_{\phys}=1.34\times 10^{-12}$ & $\mathcal{B}\mathcal{O}_{\cov}-\mathcal{K}\Xi\mathcal{B}=2.84\times 10^{-11}$ \\
+    \midrule
+    3-Axis Frobenius $p^2$ err & $\phi$: $2.97\times 10^{-7}$ & $\psi$: $3.17\times 10^{-7}$ & bolt: $6.82\times 10^{-4}$ \\
+    Vac.\ Schw--$\AdS_5$ $\SO(4)$ 6-tuple & $\lambda_{\mathrm{ref}} = 1.208099260014$ & \multicolumn{2}{c}{5-sector rel.\ spread $= 6.84\times 10^{-13}$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Chern--Simons Chiral \texorpdfstring{$\SU(2)_L \times \SU(2)_R$}{SU(2)L x SU(2)R} Splitting, Zero-Shared-Code 1D ODE, and the Spherically Symmetric Chiral \texorpdfstring{$\PT$}{PT}-EP}
+\label{sec:cs_chiral}
+
+\subsection{Exact Closed 3-Component Chiral 1D Radial ODE on Static 5D RN--\texorpdfstring{$\AdS_5$}{AdS5}}
+
+Consider static, spherically symmetric 5D Reissner--Nordstr\"om--$\AdS_5$ ($a=b=0$),
+\begin{equation}
+  \dd s^2 = f(r)\,\dd\tau^2 + \frac{\dd r^2}{f(r)} + \frac{r^2}{4}\bigl[(\sigma_1^\chi)^2 + (\sigma_2^\chi)^2 + (\sigma_3^\chi)^2\bigr],
+  \qquad f(r) = 1 + g^2 r^2 - \frac{2m}{r^2} + \frac{q^2}{r^4},
+  \label{eq:rn5d_metric}
+\end{equation}
+with Euclidean field strength $F_{01} = -\frac{2\ii\sqrt{3} q}{r^3}$, where $\sigma_i^\chi$ ($i=1,2,3$) are the left-invariant ($\chi=+1$) or right-invariant ($\chi=-1$) Maurer--Cartan 1-forms on $S^3$ satisfying $\dd\sigma_i^\chi = -\frac{\chi}{2}\epsilon_{ijk}\sigma_j^\chi \wedge \sigma_k^\chi$. In the orthonormal coframe $e^0 = \sqrt{f}\,\dd\tau$, $e^1 = f^{-1/2}\dd r$, $e^{i+1} = \frac{r}{2}\sigma_i^\chi$, the spin connection is $\omega_{0,0,1} = \alpha := f'/(2\sqrt{f})$, $\omega_{I,I,1} = \beta := \sqrt{f}/r$, and $\omega_{K,I,J} = -(\chi/r)\epsilon_{KIJ}$ ($I,J,K \in \{2,3,4\}$).
+
+Because $F \wedge F \equiv 0$ on the static background, \eqref{eq:rn5d_metric} is an exact solution for \emph{any} scaled Chern--Simons coupling $k_{\CS} \in [0, 1]$ (with $k_{\CS} = 1$ the $\mathcal{N}=2$ supergravity value). Remarkably, all $S^3$-constant rotational perturbations along $\sigma_3^\chi$---representing the $\SU(2)_R$ triplet ($j_L=0, j_R=1$) for $\chi=+1$ and the $\SU(2)_L$ triplet ($j_L=1, j_R=0$) for $\chi=-1$---decouple \emph{identically} from the remaining 17 components into a closed 3-component radial system on $\Phi_3 = (h_{04}(r), h_{14}(r), a_4(r))^T$! Writing $e_0 = \ii n_\tau \kappa/\sqrt{f}$, $e_1 = \sqrt{f}\,\partial_r$, and $\Box_s = e_0^2 + e_1^2 + (\alpha+3\beta)e_1$, the covariant operator $\mathcal{O}_{\cov}^{(3)}(\xi_g;\chi) = \mathcal{O}_{20}^{(3)}(\chi) + (1-\xi_g)\mathcal{G}_{\mathrm{lift}}^{(3)}\mathcal{B}_{\cov}^{(3)}$ is given explicitly by
+{\footnotesize\setlength{\arraycolsep}{2.5pt}
+\begin{equation}
+  \mathcal{O}_{20}^{(3)}(\chi) =
+  \begin{pmatrix}
+    -\Box_s + \alpha^2 + \tfrac{2}{r^2} + \beta^2 + V_h & -2\alpha e_0 & F_{01}(e_1+\beta) \\[4pt]
+    +2\alpha e_0 & -\Box_s + \alpha^2 + \tfrac{2}{r^2} + 6\beta^2 + V_h & -F_{01} e_0 \\[4pt]
+    -F_{01}(e_1 + \alpha - \beta) & +F_{01} e_0 & -\Box_s + \tfrac{2}{r^2} + \beta^2 + R_{44} + \Delta m_{\CS}^2(r;\chi)
+  \end{pmatrix},
+  \label{eq:ode3x3}
+\end{equation}}
+where $V_h = 8g^2 + \frac{1}{6}F^2 + R_{00} + R_{44} + 2 R_{0202}$, $\mathcal{G}_{\mathrm{lift}}^{(3)} = (e_0, e_1-\beta, 0)^T$, $\mathcal{B}_{\cov}^{(3)} = (e_0, e_1+\alpha+4\beta, 0)$, and the \emph{sole} chiral term in the entire quadratic supergravity action is the Chern--Simons effective photon mass shift
+\begin{equation}
+  \Delta m_{\CS}^2(r; \chi) = +\frac{8\,\chi\,k_{\CS}\,q}{r^4}.
+  \label{eq:cs_mass_shift}
+\end{equation}
+In Gate~\texttt{P9-01A} (100\% zero-shared-code implementation importing no geometry or operator routines from~\texttt{p9\_00}),~\eqref{eq:ode3x3} satisfies $\mathrm{Ein} = 3.28\times 10^{-15}$ and all three 1D gauge identities ($\mathcal{O}_{\phys}\mathcal{G} = 3.56\times 10^{-12}$, $\mathcal{B}_{\cov}\mathcal{O}_{\phys} = 8.90\times 10^{-11}$, $\mathcal{B}_{\cov}\mathcal{O}_{\cov} - \xi_g \mathcal{K}_{\cov}\mathcal{B}_{\cov} = 1.27\times 10^{-10}$ at $\xi_g = 0.4$), and reproduces our full 20-component 2D Maurer--Cartan PDE solver to \textbf{9--10 significant digits} at $r_*=0.80, T_H=10^{-3}$:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item $\SU(2)_R$ ($\chi=+1$): $\lambda_{\mathrm{1D}} = 0.053580156340$ vs.\ $\lambda_{\mathrm{2D}}^{(+1,+1)} = 0.053580156314$ (rel.\ diff.\ $4.86\times 10^{-10}$; triplet spread across $(0,0), (+1,+1), (-1,-1)$ is $9.12\times 10^{-10}$);
+  \item $\SU(2)_L$ ($\chi=-1$): $\lambda_{\mathrm{1D}} = 0.3866014976 + 0.4219687308\ii$, matching the 2D value $\lambda_{\mathrm{2D}}^{(+1,-1)} = 0.3866015008 + 0.4219687297\ii$ (rel.\ diff.\ $5.92\times 10^{-9}$; triplet spread across $(0,0), (+1,-1), (-1,+1)$ is $2.66\times 10^{-10}$).
+\end{itemize}
+
+\subsection{Theorem 1: Chiral Rotational Zero-Mode Slopes and the BMPV Regulator Limit}
+
+Linearizing the exact CCLP angular momenta $J_{1,2}$ and angular velocities $\Omega_{1,2}$ around static extremal 5D RN--$\AdS_5$ ($a=b=0$, $q_* = r_*^2\sqrt{1+2g^2 r_*^2}$, $m_* = r_*^2(1+\frac{3}{2}g^2 r_*^2)$, $S_* = \pi^2 r_*^3/(2 G_5)$) yields off-diagonal Chern--Simons cross-couplings $\Omega_{1,2} = \frac{1+g^2 r_*^2}{r_*^2} a_{1,2} + \frac{q_*}{r_*^4} a_{2,1}$ and $J_{1,2} = \frac{\pi}{4 G_5}(2 m_* a_{1,2} + q_* a_{2,1})$. Diagonalizing into $\SU(2)_R$ ($a=b$) and $\SU(2)_L$ ($a=-b$) and rationalizing $1+g^2 r_*^2 - \sqrt{1+2g^2 r_*^2} = g^4 r_*^4 / (1+g^2 r_*^2 + \sqrt{1+2g^2 r_*^2})$ gives the exact cancellation-free chiral moments of inertia:
+\begin{align}
+  I_R(r_*) &= \frac{\pi r_*^4\bigl(2 + 3 g^2 r_*^2 + \sqrt{1+2g^2 r_*^2}\bigr)}{4 G_5\bigl(1 + g^2 r_*^2 + \sqrt{1+2g^2 r_*^2}\bigr)},
+  \label{eq:IR_exact}\\
+  I_L(r_*) &= \frac{\pi}{4 G_5 g^4}\bigl(2 + 3 g^2 r_*^2 - \sqrt{1+2g^2 r_*^2}\bigr)\bigl(1 + g^2 r_*^2 + \sqrt{1+2g^2 r_*^2}\bigr).
+  \label{eq:IL_exact}
+\end{align}
+Evaluating~\eqref{eq:IL_exact} at $r_*/L \to 0$ uncovers a striking physical connection to asymptotically flat five-dimensional BMPV black holes \cite{Breckenridge1997}:
+\begin{equation}
+  \lim_{r_*/L \to 0} I_L(r_*) = \frac{\pi L^4}{2 G_5}, \qquad
+  I_R(r_*) \sim \frac{3\pi r_*^4}{8 G_5}, \qquad
+  \frac{I_L(r_*)}{I_R(r_*)} = \frac{4}{3}\left(\frac{L}{r_*}\right)^4 + O\!\left(\frac{L^2}{r_*^2}\right).
+  \label{eq:bmpv_limit}
+\end{equation}
+In flat 5D ($L\to\infty$), a supersymmetric BMPV black hole carries arbitrary $\SU(2)_L$ angular momentum $J_L$ at strictly vanishing horizon angular velocity $\Omega_L \equiv 0$, so $I_L = \partial J_L/\partial\Omega_L = \infty$. Embedding the black hole in $\AdS_5$ regulates this flat BMPV moduli direction to the finite $\AdS_5$-scale constant $\pi L^4/(2 G_5)$ (verified at $r_*=10^{-4}$ to $3.00\times 10^{-8}$ in Gate~\texttt{P9-04A}), generating enormous chiral ratios $I_L/I_R = 22.177\times$ ($r_*=0.60$), $76.384\times$ ($r_*=0.40$), and $13{,}691\times$ ($r_*=0.10$).
+
+\begin{theorem}[5D Chiral Chern--Simons Rotational Zero-Mode Law]
+\label{thm:cs_chiral}
+On near-extremal static 5D RN--$\AdS_5$ ($a=b=0, q=q_*$), the six $n_\tau = 1$ $\SO(4)$ rotational zero modes split into two strictly degenerate triplets ($\SU(2)_R$ and $\SU(2)_L$) whose low-temperature DeWitt $R_\xi$ eigenvalues obey the zero-free-parameter law
+\begin{equation}
+  \lim_{T_H \to 0} \frac{\lambda_{\SU(2)_{L,R}}^{(n_\tau=1)}}{T_H}
+  = \frac{16\pi^2\, I_{L,R}(r_*)}{S_*\, r_*^2}
+  = \frac{32\, G_5\, I_{L,R}(r_*)}{r_*^5}.
+  \label{eq:thm1_slope}
+\end{equation}
+\end{theorem}
+
+\noindent\textit{Derivation sketch.} For an $S^3$-constant rotational diffeomorphism $\xi_4(r) \propto \frac{r}{2}\epsilon(\tau)$ regularized in the $\AdS_2$ throat with $n_\tau=1$, the first-order Euclidean action perturbation is $\delta^2 I_E = \frac{1}{2}\beta I_{L,R}\omega_E^2 = 2\pi^2 T_H I_{L,R} |\epsilon_1|^2$ (with $I_E = \beta F$ and $\omega_E = 2\pi T_H$), whereas the covariant DeWitt $L^2$ norm of $h_{ab} = 2\nabla_{(a}\xi_{b)}$ integrated over the $S^3$ horizon volume $V_{S^3} = 2\pi^2 r_*^3$ and the $\AdS_2$ cigar yields $\|h\|_{\DW}^2 = \frac{S_* r_*^2}{8} |\epsilon_1|^2$. Taking the Rayleigh quotient $\lambda = \delta^2 I_E / \|h\|_{\DW}^2$ directly yields~\eqref{eq:thm1_slope} with zero free parameters.
+
+Table~\ref{tab:thm1_ptep} confirms Theorem~\ref{thm:cs_chiral} to $0.004\%$--$0.020\%$ ($\SU(2)_R$) and $0.12\%$--$0.76\%$ ($\SU(2)_L$) across $r_* \in \{0.60, 0.80, 1.00\}$ (Gate~\texttt{P9-01B}), while dialing $k_{\CS}$ from $0 \to 1$ at $r_*=0.80, T_H=10^{-3}$ (Fig.~\ref{fig:master}a) smoothly connects exact 6-fold $\SO(4)$ degeneracy ($\lambda_R/T_H = \lambda_L/T_H = 74.051669$, diff.\ $0.00\times 10^0$) at $k_{\CS} = 0$ to the split supergravity spectrum at $k_{\CS} = 1$.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Verification of Theorem~\ref{thm:cs_chiral} across three horizon radii (Gate~\texttt{P9-01B}, zero-shared-code 1D ODE, $N_y=64$) and the spherically symmetric chiral CS $\PT$-EP summary at $r_*=0.80$ (Gate~\texttt{P9-01C}).}
+  \label{tab:thm1_ptep}
+  \begin{tabular}{@{}ccccccc@{}}
+    \toprule
+    $r_*/L$ & $T_H$ & $I_L / I_R$ & Pred.\ $\lambda_R/T_H$ & Num.\ $\lambda_R/T_H$ (err) & Pred.\ $\lambda_L/T_H$ & Num.\ $\lambda_L/T_H$ (err) \\
+    \midrule
+    $0.60$ & $3\times 10^{-6}$ & $22.177\times$ & $68.8568$ & $68.8539$ ($0.004\%$) & $1527.0205$ & $1538.5712$ ($0.756\%$) \\
+    $0.80$ & $1\times 10^{-5}$ & $10.752\times$ & $54.1553$ & $54.1444$ ($0.020\%$) & $582.2626$  & $585.1227$  ($0.491\%$) \\
+    $1.00$ & $1\times 10^{-5}$ & $6.761\times$  & $45.3356$ & $45.3268$ ($0.020\%$) & $306.5227$  & $306.8982$  ($0.123\%$) \\
+    \midrule
+    \multicolumn{7}{@{}p{0.97\textwidth}@{}}{%
+      \textbf{Spherically symmetric chiral CS $\PT$-EP ($a=b=0, r_*=0.80, n_\tau=1, \SU(2)_L$):}
+      $T_{\mathrm{EP}}^{\CS} = 3.133656\times 10^{-4}$ (fit $3.133717\times 10^{-4}$, $R^2 = 0.9999995$);
+      $K_P^{\cov}: 1.0313\text{ (Herm.\ cal.)} \to 1362.5$; overlap $= 0.99946$;
+      2D bracket: $T=3.00\times 10^{-4}$ real $(0.26209, 0.38168) \to T=3.25\times 10^{-4}$ complex $0.32433\pm 0.05556\ii$;
+      2D 5-corner $R_\xi$ spread ($T_H=10^{-3}$): $1.47\times 10^{-5}$; exact $K_{\cov}$ ghost distance: $3.8668$.} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Spherically Symmetric Chiral \texorpdfstring{$\PT$}{PT}-EP and the Origin of Paper~IV's \texorpdfstring{$m_{2,3}$}{m2,3}}
+
+Equation~\eqref{eq:cs_mass_shift} immediately explains an unexpected non-Hermitian transition even at \emph{zero black-hole spin} ($a=b=0$):
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item For $\SU(2)_R$ ($\chi=+1$), $\Delta m_{\CS}^2 = +8q/r^4 > 0$ pushes the $j_R=1$ Maxwell vector upward, decoupling it from the $j_R=1$ graviton ($a_{\mathrm{frac}} = 8.7\times 10^{-4}$) and keeping $\lambda_R$ strictly real.
+  \item For $\SU(2)_L$ ($\chi=-1$), $\Delta m_{\CS}^2 = -8q/r^4 < 0$ is \emph{tachyonic}, pulling the $j_L=1$ Maxwell mode down to meet the steep $\SU(2)_L$ rotational zero mode ($\lambda_L \approx 582.26\, T_H$ at $r_*=0.80$). Because the graviton--photon cross-coupling $F_{01} = -2\ii\sqrt{3}q/r^3$ in~\eqref{eq:ode3x3} is anti-Hermitian while $\mathcal{O}_{\cov}^{(3)}$ retains $\PT$ symmetry \cite{Bender2007,Heiss2012}, the two real $j_L=1$ eigenvalues coalesce at a genuine, spherically symmetric $\PT$-breaking exceptional point $T_{\mathrm{EP}}^{\CS} = 3.133656\times 10^{-4}$ (Fig.~\ref{fig:master}b, Table~\ref{tab:thm1_ptep}).
+\end{itemize}
+All five quantitative criteria for a physical $\PT$-EP pass cleanly: (i) tight 1D bisection and 2D PDE bracketing across $[3.00, 3.25]\times 10^{-4}$; (ii) two-sided square-root scaling $\Delta\lambda^2 = c(T_H - T_{\mathrm{EP}}^{\CS})$ with $R^2 = 0.9999995$; (iii) divergence of the continuum Clenshaw--Curtis + DeWitt Petermann factor \cite{Petermann1979} from its calibrated Hermitian baseline $K_P^{\cov}(k_{\CS}=0) = 1.0313$ up to $K_P^{\cov} = 1362.5$, accompanied by covariant eigenmode coalescence $|\langle\Phi_1,\Phi_2\rangle_{\cov}| = 0.99946$; (iv) 5-corner $(\xi_g,\xi_A)\in[0.4,2.5]^2$ invariance to $1.47\times 10^{-5}$ at $T_H=10^{-3}$; and (v) an exact 6-component ghost $K_{\cov}$ spectral separation of $3.8668$.
+
+Gate~\texttt{P9-01D} then tracks this exact broken-$\PT$ $\SU(2)_L$ triplet onto rotating $1/16$-BPS CCLP ($T_H=10^{-3}$), resolving the open mystery of Paper~IV's complex pair $m_{2,3}$:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Equal-spin CCLP $(a=b=0.25)$:} $\SU(2)_L$ remains an exact isometry, locking $(0,0)$ ($\lambda = +0.314601 + 0.622707\ii$) and $(\pm 1,\mp 1)$ ($\lambda = +0.314601 \pm 0.622707\ii$, $a_{\mathrm{frac}} = 0.2849$) strictly degenerate to $1.25\times 10^{-6}$, while broken $\SU(2)_R$ lifts $(\pm 1, \pm 1)$ to $-0.506757 \mp 0.892000\ii$.
+  \item \emph{Unequal-spin CCLP $(a=0.20, b=0.35)$:} Setting $a\neq b$ breaks $\SU(2)_L \to \Uone_L$ (reflected in the $3\times 3$ fixed-$T_H$ susceptibility asymmetry $|\chi_{11}-\chi_{22}| = 2022.89$ vs.\ $2.05\times 10^{-10}$ at equal spin, Maxwell symmetry residual $\le 1.26\times 10^{-13}$, Gate~\texttt{P9-04B}), splitting the $(+1,-1)$ member asymmetrically into $+0.17839 + 0.35400\ii$ ($a_{\mathrm{frac}}=0.314$) and $+0.51874 - 1.09285\ii$ ($a_{\mathrm{frac}}=0.239$) around the $(0,0)$ center $+0.32859 \pm 0.60110\ii$ ($|\Delta\lambda| = 0.2892$).
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig_p9_5d_cclp_nonaxisym.png}
+  \caption{Master 4-panel summary of Paper~IX (100\% JSON-driven from Gates~\texttt{P9-01}--\texttt{P9-04}). (a)~Chern--Simons coupling sweep $k_{\CS}/k_{\mathrm{SUGRA}} \in [0,1]$ on static 5D RN--$\AdS_5$ ($r_*=0.80, T_H=10^{-3}$) showing exact $\SO(4)$ degeneracy ($74.05\,T_H$) splitting chirally into real $\SU(2)_R$ and $\PT$-broken $\SU(2)_L$; inset compares Theorem~\ref{thm:cs_chiral}'s $I_L/I_R$ ratio against the BMPV asymptote $\frac{4}{3}(L/r_*)^4$ and 1D ODE points. (b)~Spherically symmetric chiral CS $\PT$-EP at $T_{\mathrm{EP}}^{\CS} = 3.134\times 10^{-4}$ ($R^2 = 1.000000$, 2D PDE brackets marked by $\times$) with continuum $K_P^{\cov}$ spike inset. (c)~Stationary ($n_\tau=0$) 5D black-resonator superradiant zero-crossing tower $\ell=1,2,3,4$ ($q=0$) and charged $\ell=2$ ($q=0.15$) at $r_+=0.50$. (d)~2D $(m_\phi, m_\psi)$ $1/16$-BPS gravitino chiral selection rule on unequal-spin CCLP $(0.20,0.35, T_H=10^{-3})$ distinguishing the unique horizon $\SU(1,1|1)$ singlet $(+\frac{1}{2},+\frac{1}{2})$ from the 2D negative-quadrant bulk descendant tower ($0\ln T_H$) and bulk-resolved $O(1)$ gapped controls.}
+  \label{fig:master}
+\end{figure}
+
+\section{Higher-Multipole 5D Black-Resonator Onset Tower and Stationary \texorpdfstring{$n_\tau=0$}{n=0} \texorpdfstring{$\PT$}{PT}-EP Audit}
+\label{sec:black_resonators}
+
+\subsection{Vacuum \texorpdfstring{$\ell=1,2,3,4$}{l=1,2,3,4} Tower and Charged/Unequal-Spin \texorpdfstring{$\ell=2$}{l=2} Bifurcations}
+
+On $S^3 \subset \mathbb{C}^2$, the minimal $\SO(4)$ angular multipole quantum number supported by azimuthal charges $(m_\phi, m_\psi)$ is $\ell_{\min} = |m_\phi| + |m_\psi|$. Just as in 4D Kerr--$\AdS_4$ (Paper~VII \cite{Rosero2026VII}), the $\ell=1$ modes $(+1,0)$ and $(0,+1)$ correspond to $\SO(4,2)$ center-of-mass dipole boosts crossing zero precisely on the Hawking--Reall grand-canonical boundary $\Omega_H L = 1$ \cite{Hawking1999}. By contrast, $\ell \ge 2$ modes---starting with the quadrupolar $(+1,+1)$ and $(+2,0)$ sectors---are genuine gravitational-wave superradiant instabilities marking the bifurcation from Kerr--$\AdS_5$ to horizon-deformed 5D \emph{black resonators} and \emph{grey galaxies} \cite{Kunduri2006Tensor,Dias2015,Kim2023}.
+
+Gate~\texttt{P9-02A}--\texttt{B} directly brackets and bisects (\texttt{brentq}) the stationary ($n_\tau=0$) zero crossings $\lambda(a_c) = 0$ of the full 20-component DeWitt $R_\xi$ operator on $r_+=0.50$ equal-spin ($a=b$) vacuum ($q=0$) and charged ($q=0.15$) 5D Kerr--Newman--$\AdS_5$ (Table~\ref{tab:black_resonators}, Fig.~\ref{fig:master}c):
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Exact vacuum $\ell=1,2,3,4$ staircase:} The $\ell=1$ dipole boost $(+1,0)$ crosses zero at $a_c^{(1)} = 0.250000$ ($\Omega_H L = 1.000000$, $|\Omega_H L - 1| = 9.47\times 10^{-8}$). Strictly above $\Omega_H L = 1$, true higher-multipole black-resonator bifurcations emerge monotonically at $\ell=2$ ($a_c^{(2)} = 0.379132$, $\Omega_H L = 1.203621$), $\ell=3$ ($a_c^{(3)} = 0.430395$, $\Omega_H L = 1.236086$), and $\ell=4$ ($a_c^{(4)} = 0.452450$, $\Omega_H L = 1.243784$), with radial peak $r_{\mathrm{pk}}$ shifting outward ($0.761 \to 0.884 \to 1.065$) along the $\AdS_5$ centrifugal barrier and exact tracelessness ($\mathrm{tr\_frac} \le 9.4\times 10^{-17}$).
+  \item \emph{9--10 digit $\ell=2$ multiplet degeneracy and strict $R_\xi$ invariance:} On equal-spin backgrounds, $(+1,+1)$ (equatorially symmetric, $\langle\cos 2\theta\rangle = 9.45\times 10^{-9}$) and $(+2,0)$ (localized toward the $\phi$-plane, $\langle\cos 2\theta\rangle = -0.455$) belong to the same $\ell=2$ representation and match to $|a_c(1,1)-a_c(2,0)| = 1.27\times 10^{-9}$ ($q=0$) and $6.91\times 10^{-10}$ ($q=0.15$). At $a=0.375$ ($q=0$), the $\ell=2$ eigenvalue $\lambda = +0.16506740$ converges within $2.18\times 10^{-4}$ across $(20\times 6, \sigma_r=0.20) \to (28\times 8, \sigma_r=0.30)$, is invariant across all 5 corners $(\xi_g,\xi_A)\in[0.4,2.5]^2$ to $2.40\times 10^{-6}$, and sits $3.9852$ away from the nearest exact $K_{\cov}$ ghost.
+  \item \emph{Charged $\ell=2$ hybridization and unequal-spin directional breaking:} At $q=0.15$, the $\ell=2$ onset lowers in spin to $a_c^{(2)} = 0.245349$ ($\Omega_H L = 1.253529$) with substantial gravito-electromagnetic mixing ($a_{\mathrm{frac}} = 0.0836$; 5-corner $R_\xi$ spread $1.36\times 10^{-6}$ at $a=0.242$). Breaking $a=b$ to unequal spins $(a,b) = (0.28, 0.21)$ ($\Omega_1 = 1.2754 > \Omega_2 = 1.2163$) splits the $\ell=2$ multiplet sharply so the mode aligned with the faster spin plane destabilizes first: $\lambda_{(+2,0)} = -1.37063$ ($a_{\mathrm{frac}}=0.068$) $< \lambda_{(+1,+1)} = +0.17652$ ($a_{\mathrm{frac}}=0.089$) $< \lambda_{(0,+2)} = +1.08506$ ($a_{\mathrm{frac}}=0.939$, pushed into the Maxwell continuum).
+\end{enumerate}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Stationary ($n_\tau=0$) 5D black-resonator superradiant zero crossings at $r_+=0.50$ ($a=b$), 5-corner $R_\xi$ invariance, and stationary charged $n_\tau=0$ $\PT$-EP audit (Gate~\texttt{P9-02}).}
+  \label{tab:black_resonators}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Sector $(m_\phi, m_\psi)$ & $q$ & $a_c$ & $\Omega_H L$ & $T_H(a_c)$ & $B_{\mathrm{res}}(a_c)$ & Diagnostics ($a_{\mathrm{frac}}$ / $R_\xi$ / deg.) \\
+    \midrule
+    $\ell=1$ boost $(+1, 0)$ & $0.00$ & $0.250000$ & $1.000000$ & $0.31831$ & $2.8\times 10^{-6}$ & $a_{\mathrm{frac}}=1.1\times 10^{-37}$, $|\Omega_H L-1|=9.5\times 10^{-8}$ \\
+    $\ell=2$ BR $(+1, +1)$   & $0.00$ & $0.379132$ & $1.203621$ & $0.18696$ & $2.0\times 10^{-5}$ & $a_{\mathrm{frac}}=4.2\times 10^{-31}$, $R_\xi$: $2.40\times 10^{-6}$ \\
+    $\ell=2$ BR $(+2, 0)$    & $0.00$ & $0.379132$ & $1.203621$ & $0.18696$ & $2.0\times 10^{-5}$ & $|\Delta a_c|=1.27\times 10^{-9}$, ghost gap $3.985$ \\
+    $\ell=3$ BR $(+2, +1)$   & $0.00$ & $0.430395$ & $1.236086$ & $0.13878$ & $6.4\times 10^{-5}$ & $a_{\mathrm{frac}}=2.6\times 10^{-40}$, $r_{\mathrm{pk}}=1.065$ \\
+    $\ell=4$ BR $(+2, +2)$   & $0.00$ & $0.452450$ & $1.243784$ & $0.11921$ & $1.6\times 10^{-4}$ & $a_{\mathrm{frac}}=1.9\times 10^{-32}$, $r_{\mathrm{pk}}=1.065$ \\
+    \midrule
+    $\ell=2$ BR $(+1, +1)$   & $0.15$ & $0.245349$ & $1.253529$ & $0.17266$ & $1.0\times 10^{-5}$ & $a_{\mathrm{frac}}=0.0836$, $R_\xi$: $1.36\times 10^{-6}$ \\
+    $\ell=2$ BR $(+2, 0)$    & $0.15$ & $0.245349$ & $1.253529$ & $0.17266$ & $1.0\times 10^{-5}$ & $|\Delta a_c|=6.91\times 10^{-10}$ \\
+    \midrule
+    \multicolumn{7}{@{}p{0.97\textwidth}@{}}{%
+      \textbf{Unequal-spin $\ell=2$ breaking ($a=0.28, b=0.21, q=0.15$; $\Omega_1=1.2754, \Omega_2=1.2163$):}
+      $\lambda_{(+2,0)} = -1.37063$ ($a_{\mathrm{frac}}=0.068$) $< \lambda_{(+1,+1)} = +0.17652$ ($a_{\mathrm{frac}}=0.089$) $< \lambda_{(0,+2)} = +1.08506$ ($a_{\mathrm{frac}}=0.939$).} \\
+    \midrule
+    \multicolumn{7}{@{}p{0.97\textwidth}@{}}{%
+      \textbf{Stationary charged $n_\tau=0$ $\PT$-EP audit ($r_+=0.60, q=0.35, a=b=0.22, (+1,0)$):}
+      Zero sub-continuum complex modes ($\lambda_{\mathrm{re}} < 1$); continuum-edge pair drifts monotonically toward $\lambda_{\mathrm{cont}}=1$:
+      $(22,\sigma_r=0.15,\alpha=2.5)$: $1.1160\pm 0.0131\ii$ ($a_{\mathrm{frac}}=0.92$) $\to$ $(24,0.30,2.5)$: $1.0963\pm 0.0098\ii$ ($0.94$) $\to$ $(26,0.15,3.5)$: $1.0878\pm 0.0085\ii$ ($0.95$).} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Honest Falsification Audit of Stationary Charged \texorpdfstring{$n_\tau=0$}{n=0} 5D \texorpdfstring{$\PT$}{PT}-EPs}
+
+In 4D Kerr--Newman--$\AdS_4$ (Paper~VII \cite{Rosero2026VII}), the stationary $(n_\tau=0, m_\phi=+1)$ sector develops a discrete, sub-continuum $\PT$-EP at $a_{\mathrm{EP}} = 0.2462$ ($\lambda_{\mathrm{EP}} = -0.2929 < \lambda_{\mathrm{cont}}^{4\mathrm{D}} = 1/4$). Applying the same adversarial audit to stationary $n_\tau=0$ charged 5D CCLP ($r_+=0.60, q=0.35, a=b=0.22$; Gate~\texttt{P9-02C}, Table~\ref{tab:black_resonators}) reveals a clean negative result: \emph{zero} discrete sub-continuum ($\lambda_{\mathrm{re}} < 1$) complex modes exist across all tested sectors, and the lowest complex pair sits strictly above the $\AdS_5$ Maxwell continuum threshold $\lambda_{\mathrm{cont}}^{5\mathrm{D}} = 1$ with dominant photon content ($a_{\mathrm{frac}} = 0.92 \to 0.95$), drifting monotonically toward $1.0$ as the radial stretch increases ($1.1160\pm 0.0131\ii \to 1.0963\pm 0.0098\ii \to 1.0878\pm 0.0085\ii$). In 5D minimal gauged supergravity, the genuine $R_\xi$-invariant $\PT$-EP phenomenon therefore migrates cleanly into the $n_\tau=1$ chiral Chern--Simons $\SU(2)_L$ sector discovered in Section~\ref{sec:cs_chiral}.
+
+\section{Two-Dimensional \texorpdfstring{$1/16$}{1/16}-BPS Gravitino Descendant Tower and Complexified Supersymmetric Saddle}
+\label{sec:gravitino}
+
+\subsection{Exact 5D Rarita--Schwinger Operator and Pinned-Sign Local-SUSY Intertwining}
+
+In 5D minimal $\mathcal{N}=2$ gauged supergravity, the supercovariant derivative acting on a 4-component Dirac spinor is
+\begin{equation}
+  \hat{D}_b = E_b + \frac{1}{4}\omega_{b,cd}\Gamma^{cd}
+  + s_F \frac{\ii}{8\sqrt{3}}\bigl(\Gamma_b{}^{cd} - 4\delta_b^c\Gamma^d\bigr) F_{cd}
+  + s_g \frac{g}{2}\Gamma_b
+  - s_A \ii\frac{\sqrt{3}}{2} g A_b,
+  \label{eq:dhat_5d}
+\end{equation}
+with exact analytic horizon-regular gauge shift $A_\tau \to A_\tau + \ii\sqrt{3}\,q r_+^2 / [(r_+^2+a^2)(r_+^2+b^2)+abq]$. Defining the unfixed Rarita--Schwinger operator $(R\psi)_a = \Gamma_a{}^{bc}(\hat{D}_b\psi)_c$ and spin-1/2 ghost $D_{1/2} = \slashed{\hat{D}} = \Gamma^c\hat{D}_c$, the $D=5$ Feynman--Rarita--Schwinger gauge-fixed operator (projector coefficient $\frac{1}{D-2}=\frac{1}{3}$) is
+\begin{equation}
+  (D_{\RS}\psi)_a := R_a - \frac{1}{3}\Gamma_a(\Gamma\cdot R) + \hat{D}_a(\Gamma\cdot\psi),
+  \label{eq:drs_5d}
+\end{equation}
+whose principal symbol is purely diagonal $\slashed{E}\delta_a^c$ and which satisfies exact off-shell local-SUSY gauge invariance and ghost intertwining on every CCLP solution:
+\begin{equation}
+  R(\hat{D}\eta) = 0, \qquad D_{\RS}(\hat{D}\eta) = \hat{D}(D_{1/2}\eta).
+  \label{eq:rs_intertw}
+\end{equation}
+Gate~\texttt{P9-03A} verifies~\eqref{eq:rs_intertw} on unequal-spin non-axisymmetric CCLP $(a=0.20, b=0.35, m_\phi=-\frac{3}{2}, m_\psi=-\frac{1}{2}, n_\tau=+\frac{1}{2})$ to $1.36\times 10^{-13}$ ($R$) and $4.37\times 10^{-14}$ ($D_{\RS}$) for the unique pinned sign choice $(s_g,s_F,s_A)=(+1,+1,+1)$, while flipping any single sign destroys both identities by $>10^{12}\times$ ($\|R(\hat{D}\eta)\| = 0.374, 0.380, 0.368$ and $\|D_{\RS}\hat{D}-\hat{D}D_{1/2}\| = 0.051, 0.055, 0.071$ for $s_F=-1$, $s_A=-1$, $s_g=-1$). Throughout Gate~\texttt{P9-03}, we report the standardized \emph{unsquared} $\Gamma$-trace ratio $g_{\mathrm{tr}} := \|\Gamma\cdot\psi\| / (\sqrt{5}\|\psi\|)$ and covariant $\sqrt{g}$-weighted radial peak $r_{\mathrm{pk}}$ and mean radius $\langle r\rangle_{\cov}$.
+
+\subsection{2D Chiral Selection Rule, Bulk Descendant Tower, and Complexified SUSY Saddle}
+
+Scanning the 2D half-integer spin lattice $(m_\phi, m_\psi) \in (\mathbb{Z}+\frac{1}{2})^2$ on unequal-spin near-BPS CCLP ($a=0.20, b=0.35$) and on the exact complexified finite-$T_H$ supersymmetric CCLP saddle ($r_+ = 0.78786420 - 0.00091257\ii$, $q = 0.89099661 - 0.00280202\ii$, Einstein residual $1.83\times 10^{-15}$, exact holonomy $\beta(\Omega_1+\Omega_2-\sqrt{3}\Phi+1) = 2\pi\ii$ verified to $4.56\times 10^{-10}$; Gate~\texttt{P9-03B}--\texttt{C}, Table~\ref{tab:gravitino}, Fig.~\ref{fig:master}d) establishes a sharp 2D chiral selection rule:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \emph{Unique horizon-localized $\SU(1,1|1)$ singlet at $(+\frac{1}{2},+\frac{1}{2})$:} Only $(m_\phi,m_\psi)=(+\frac{1}{2},+\frac{1}{2})$ carries the horizon-peaked ($r_{\mathrm{pk}} = 0.788 \approx r_+$) super-Schwarzian zero mode at $|n_\tau| \ge \frac{3}{2}$ ($|\lambda|/T_H = 7.8916$ real near-BPS; holonomy-shifted $|\lambda|/T_H = 5.2623$ on the complexified SUSY saddle, $g_{\mathrm{tr}} \le 1.71\times 10^{-6}$), while $n_\tau = \pm\frac{1}{2}$ is bulk-resolved $O(1)$ gapped ($|\lambda| = 1.5698 / 1.5729$ at $c_{\mathrm{scale}} = 0.30/0.60$).
+  \item \emph{Two-dimensional bulk $1/16$-BPS supercurrent/BPS-letter tower:} Every tested sector in the punctured negative quadrant $(m_\phi, m_\psi) = (-\frac{1}{2}-k_1, -\frac{1}{2}-k_2)$ with $(k_1,k_2) \in \{(1,0),\allowbreak(0,1),\allowbreak(1,1),\allowbreak(2,0),\allowbreak(0,2)\}$ carries a bulk-localized ($r_{\mathrm{pk}} = 1.81$--$2.28$, $\langle r\rangle_{\cov} = 2.14$--$2.51$), $\Gamma$-traceless ($g_{\mathrm{tr}} = 9.65\times 10^{-5}$--$9.69\times 10^{-4}$), ghost-separated ($d_{1/2} = 1.99$--$2.03$) mode that shrinks cleanly toward zero as $T_H \to 0$ ($|\lambda|(10^{-3}) / |\lambda|(3\times 10^{-3}) \in [0.377, 0.431]$), converges across $r_{\max} = 10 \to 18 \to 30$ (e.g.\ $0.04005 \to 0.03415 \to 0.03388$ for $(-\frac{3}{2},-\frac{1}{2})$; $0.02502 \to 0.01875 \to 0.01809$ for $(-\frac{3}{2},-\frac{3}{2})$), and survives intact on the exact complexified finite-$T_H$ SUSY CCLP saddle (Table~\ref{tab:gravitino}). Equal spins $(0.25,0.25)$ lock $(-\frac{3}{2},-\frac{1}{2})$ and $(-\frac{1}{2},-\frac{3}{2})$ degenerate ($2.36\times 10^{-4}$), while unequal spins $(0.20,0.35)$ split them by $6.78\%$.
+  \item \emph{Complete Matsubara tower ($0\ln T_H$) and bulk-resolved gapped controls:} Crucially, the 2D bulk tower is \emph{present at $n_\tau = \pm\frac{1}{2}$} (for $(-\frac{3}{2},-\frac{1}{2})$ on the $24\times 8, r_{\max}=15$ Matsubara scan at $T_H=10^{-3}$: $n_\tau = \mp\frac{1}{2}$ gives $+0.0274\pm 0.0209\ii$, $n_\tau = +\frac{3}{2}$ gives $+0.0390-0.0514\ii$, and $n_\tau = +\frac{5}{2}$ gives $+0.0599-0.0623\ii$, all $g_{\mathrm{tr}} \le 2.9\times 10^{-3}$). Having zero missing Matsubara modes, the entire 2D bulk descendant tower contributes strictly $0\cdot\ln T_H$ to the $1/16$-BPS index, matching the holographic dual $\partial_1^{k_1}\partial_2^{k_2}\bar{S}_-$ letters in $\mathcal{N}=4$ SYM. Meanwhile, $(-\frac{1}{2},-\frac{1}{2})$ ($0.838/0.724$), $(+\frac{3}{2},-\frac{1}{2})$ ($1.570/1.566$), and $(+\frac{3}{2},+\frac{1}{2})$ at $n_\tau=\frac{1}{2}$ ($1.568/1.573$) are all bulk-resolved $O(1)$ gapped (with $(+\frac{3}{2},+\frac{1}{2})$ at $n_\tau=\frac{3}{2}$ hosting a converged $O(1)$ $\Gamma$-traceless thermal mode at $-0.0475 + 1.0408\ii$, $g_{\mathrm{tr}}=2.48\times 10^{-4}$).
+\end{enumerate}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{2.6pt}
+  \caption{5D $1/16$-BPS gravitino $(m_\phi, m_\psi)$ spectrum on unequal-spin CCLP $(a=0.20, b=0.35, T_H=10^{-3})$ for both the real near-BPS slice and the exact complexified finite-$T_H$ supersymmetric saddle (Gate~\texttt{P9-03}, $N_r\times N_\theta = 28\times 10$, unsquared $g_{\mathrm{tr}}$).}
+  \label{tab:gravitino}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    Sector $(m_\phi, m_\psi)$ & $n_\tau$ & Real near-BPS $\lambda$ & $g_{\mathrm{tr}}$ & $r_{\mathrm{pk}}$ & Complex SUSY $\lambda$ & Regime \\
+    \midrule
+    $(+\frac{1}{2}, +\frac{1}{2})$ & $+\frac{3}{2}$ & $+0.00572+0.00544\ii$ & $1.71\times 10^{-6}$ & $0.788$ & $+0.00381+0.00363\ii$ & Hor.\ $\SU(1,1|1)$ ($7.89/5.26T$) \\
+    $(+\frac{1}{2}, +\frac{1}{2})$ & $+\frac{1}{2}$ & $+1.5383+0.3129\ii$ & $1.12\times 10^{-1}$ & $12.08$ & --- & $O(1)$ gapped ($|\lambda|=1.57$) \\
+    \midrule
+    $(-\frac{3}{2}, -\frac{1}{2})$ & $+\frac{1}{2}$ & $+0.02704-0.02086\ii$ & $9.18\times 10^{-4}$ & $1.81$ & $+0.02711-0.02341\ii$ & 2D bulk tower $(1,0)$ \\
+    $(-\frac{1}{2}, -\frac{3}{2})$ & $+\frac{1}{2}$ & $+0.02691-0.02317\ii$ & $9.69\times 10^{-4}$ & $1.81$ & $+0.02700-0.02570\ii$ & 2D bulk tower $(0,1)$ \\
+    $(-\frac{3}{2}, -\frac{3}{2})$ & $+\frac{1}{2}$ & $+0.01510-0.01110\ii$ & $9.65\times 10^{-5}$ & $2.28$ & $+0.01513-0.01425\ii$ & 2D bulk tower $(1,1)$ \\
+    $(-\frac{5}{2}, -\frac{1}{2})$ & $+\frac{1}{2}$ & $+0.01775-0.01216\ii$ & $6.70\times 10^{-4}$ & $2.28$ & --- & 2D bulk tower $(2,0)$ \\
+    $(-\frac{1}{2}, -\frac{5}{2})$ & $+\frac{1}{2}$ & $+0.01631-0.01333\ii$ & $8.06\times 10^{-4}$ & $2.28$ & --- & 2D bulk tower $(0,2)$ \\
+    \midrule
+    $(-\frac{1}{2}, -\frac{1}{2})$ & $+\frac{1}{2}$ & $+0.7918-0.2748\ii$ & $5.07\times 10^{-2}$ & $12.08$ & $+0.8173-0.2885\ii$ & $O(1)$ gapped ($0.84/0.87$) \\
+    $(+\frac{3}{2}, -\frac{1}{2})$ & $+\frac{1}{2}$ & $+1.5398+0.3057\ii$ & $1.29\times 10^{-1}$ & $12.08$ & --- & $O(1)$ gapped ($1.57$) \\
+    $(+\frac{3}{2}, +\frac{1}{2})$ & $+\frac{3}{2}$ & $-0.04749+1.04075\ii$ & $2.48\times 10^{-4}$ & $13.24$ & --- & $O(1)$ $\Gamma$-traceless ($1.04$) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Synthesis Across Papers~I--IX and Reproducibility}
+\label{sec:synthesis}
+
+Table~\ref{tab:ledger} places Paper~IX inside the nine-paper one-loop $\AdS_4/\AdS_5$ quantum-gravity series. Together, Papers~VII--IX complete the non-axisymmetric and duality map across both four and five dimensions: whereas 4D Kerr--Newman--$\AdS_4$ features parity-symmetric $\SU(2)$ slopes ($12\pi G_4 I_*/r_*^4$), a stationary charged $n_\tau=0$ $\PT$-EP, and a 1D bulk $1/4$-BPS gravitino chain, 5D minimal gauged supergravity introduces the parity-odd Chern--Simons coupling that (i)~chirally splits $\SU(2)_L \times \SU(2)_R$ by up to $O(L^4/r_*^4)$ via the $\AdS_5$-regulated BMPV flat direction $I_L \to \pi L^4/(2 G_5)$, (ii)~triggers a spherically symmetric ($a=b=0$) chiral $\PT$-EP in $n_\tau=1$ resolving Paper~IV's $m_{2,3}$ pair while eliminating sub-continuum stationary $n_\tau=0$ $\PT$-EPs, (iii)~supports a clean $\ell=2,3,4$ higher-multipole black-resonator onset staircase above the $\ell=1$ dipole boost, and (iv)~promotes the bulk gravitino supercurrent tower to a full 2D lattice on $(-\frac{1}{2}-k_1,-\frac{1}{2}-k_2)$ with $0\ln T_H$ index impact.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.5pt}
+  \caption{Unified Papers~I--IX one-loop $\AdS_4/\AdS_5$ quantum-gravity ledger (Gate~\texttt{P9-04}).}
+  \label{tab:ledger}
+  \begin{tabular}{@{}cllp{6.8cm}@{}}
+    \toprule
+    Paper & Zenodo DOI & Dim.\ / Sector & Primary Verified Finding \\
+    \midrule
+    I    & \texttt{10.5281/zenodo.24717016} & 4D Kerr--$\AdS_4$ ($m=0$) & Direct 2D PDE Schwarzian modes \& rotational $\PT$-EP \\
+    II   & \texttt{10.5281/zenodo.24738198} & 4D KN--$\AdS_4$ ($m=0$) & 14-comp EM 2D PDE, $\Uone$ modes \& $\PT$-EP transition \\
+    III  & \texttt{10.5281/zenodo.24760212} & 4D $1/4$-BPS gravitino & 16-comp $D_{\RS}$ $\SU(1,1|1)$ zero modes \& $S_T/S_C$ \\
+    IV   & \texttt{10.5281/zenodo.25169652} & 5D CCLP ($m=0$, v2.1) & 20-comp DeWitt $R_\xi$, complex SUSY, $n_\tau=3$ falsif. \\
+    V    & \texttt{10.5281/zenodo.25170311} & 4D KN--$\AdS_4$ (v1.1) & DeWitt $R_\xi$ norm flip, CCMM pairing \& 1D ODEs \\
+    VI   & \texttt{10.5281/zenodo.25143345} & 5D 3-chg STU ($m=0$) & 32-comp bos.\ + 28-comp ferm.\ \& $K_R^{\mathrm{hol}}/C_{\Sch}=1$ \\
+    VII  & \texttt{10.5281/zenodo.25169477} & 4D KN--$\AdS_4$ ($m_\phi\neq 0$) & $\SU(2)$ law, $\ell=1$ boost, $n_\tau=0$ $\PT$-EP \& 1D tower \\
+    VIII & \texttt{10.5281/zenodo.25305594} & 4D dyonic \& BHZ & Duality $\Uone$ law, duality $\PT$-EP, flux pinning \& BHZ \\
+    \textbf{IX} & \textbf{Pending v1.0.0 audit} & \textbf{5D CCLP ($m\neq 0$)} & \textbf{Chiral CS law, $a=b=0$ $\PT$-EP, $\ell=2$--$4$ BR \& 2D tower} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+All computations in this work are reproducible via \texttt{bash reproduce\_all.sh -{}-verify-fast} (fast live execution of Gates~\texttt{P9-00}--\texttt{P9-04} without mutating tracked files, plus full raw-array recomputation and SHA-256 manifest verification) or \texttt{-{}-full} (complete regeneration of all archived JSON datasets and Figure~\ref{fig:master}).
+
+\section*{Acknowledgments}
+The author acknowledges the open-source Python/SciPy scientific computing ecosystem and Google Gemini AI assistance for code generation, symbolic algebra cross-checking, and manuscript verification. All numerical claims rest exclusively on the self-contained, independently executable verification gates archived in the companion repository.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Non-Axisymmetric One-Loop Quantum Gravity in Five-Dimensional Kerr-Newman-AdS5 (CCLP): Chern-Simons Chiral SU(2)_L x SU(2)_R Splitting, Spherically Symmetric Chiral PT-Exceptional Points, Higher-Multipole Black-Resonator Superradiant Onset, and Two-Dimensional 1/16-BPS Gravitino Descendant Towers"
+message: "If you use this code, data, or manuscript, please cite it as below."
+type: software
+authors:
+  - family-names: Rosero
+    given-names: Edwin
+version: 1.0.0
+date-released: "2026-12-16"
+license: MIT
+repository-code: "https://github.com/walkthroughwonder/ads5-cclp-nonaxisym-1loop-qg"
+keywords:
+  - "AdS5 quantum gravity"
+  - "5D CCLP black holes"
+  - "Chern-Simons chiral splitting"
+  - "PT-symmetric exceptional points"
+  - "black-resonator superradiant instability"
+  - "1/16-BPS gravitino descendants"
+  - "one-loop determinants"
