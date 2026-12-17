@@ -1,6 +1,8 @@
 # Paper IX — Non-Axisymmetric One-Loop Quantum Gravity in Five-Dimensional Kerr–Newman–AdS₅ (CCLP): Chern–Simons Chiral SU(2)_L × SU(2)_R Splitting, Spherically Symmetric PT-Exceptional Points, Higher-Multipole Black-Resonator Superradiant Onset, and Two-Dimensional 1/16-BPS Gravitino Towers
 
-Standalone, reproducible numerical and symbolic verification package for **Paper IX** (pre-audit `v1.0.0` release candidate; target repository `walkthroughwonder/ads5-cclp-nonaxisym-1loop-qg`, Zenodo DOI pending independent audit) of the Near-Extremal Rotating AdS One-Loop Quantum Gravity series.
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25349066.svg)](https://doi.org/10.5281/zenodo.25349066)
+
+Standalone, reproducible numerical and symbolic verification package for **Paper IX** (`v1.0.0`, Zenodo DOI: [`10.5281/zenodo.25349066`](https://doi.org/10.5281/zenodo.25349066), concept DOI: `10.5281/zenodo.25349065`) of the Near-Extremal Rotating AdS One-Loop Quantum Gravity series.
 
 > **Epistemological scope & AI disclosure:** Passing `bash reproduce_all.sh --verify-fast` demonstrates code/numerical self-consistency, independent zero-shared-code 1D-vs-2D spectral agreement, and deterministic reproducibility of the archived datasets, not a peer-reviewed mathematical proof. All results are open for independent critique and replication. Code development, symbolic algebra cross-checks, numerical verification passes, and manuscript preparation were assisted by Google Gemini.
 
@@ -42,7 +44,7 @@ bash reproduce_all.sh --full
 | **Paper VI** | 5D | 3-charge unequal-spin STU (28-comp) & $K_R^{\mathrm{hol}}/C_{\mathrm{Sch}} = 1$ | `10.5281/zenodo.25143345` |
 | **Paper VII** | 4D | General $m_\phi \neq 0$ $\mathrm{SU}(2)$ lifting, stationary $\mathcal{PT}$-EP, gravitino tower | `10.5281/zenodo.25169477` |
 | **Paper VIII** (`v1.0.0`) | 4D | Dyonic EM duality, bilinear-norm annihilation, flux pinning, $\gamma_5$ law, real BHZ | `10.5281/zenodo.25305594` |
-| **Paper IX** (`v1.0.0-rc`) | 5D | Non-axisymmetric 5D CCLP: chiral CS splitting, $a=b=0$ $\mathcal{PT}$-EP, $\ell=2$–$4$ BR, 2D tower | *Pending independent audit* |
+| **Paper IX** (`v1.0.0`) | 5D | Non-axisymmetric 5D CCLP: chiral CS splitting, $a=b=0$ $\mathcal{PT}$-EP, $\ell=2$–$4$ BR, 2D tower | `10.5281/zenodo.25349066` |
 
 ## License
 

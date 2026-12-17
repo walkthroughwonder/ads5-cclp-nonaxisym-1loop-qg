@@ -6,7 +6,8 @@ authors:
   - family-names: Rosero
     given-names: Edwin
 version: 1.0.0
-date-released: "2026-12-16"
+doi: "10.5281/zenodo.25349066"
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/walkthroughwonder/ads5-cclp-nonaxisym-1loop-qg"
 keywords:

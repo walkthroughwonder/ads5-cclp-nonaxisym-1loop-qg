@@ -175,7 +175,7 @@ def run_gate_p9_04(write: bool = True):
         dict(paper="VI",   doi="10.5281/zenodo.25143345", dim="5D", sector="Axisym 3-Charge STU AdS5 (Wu)",                headline="32-comp bosonic + 28-comp fermionic 3-charge STU DeWitt R_xi & K_R/C_Sch=1"),
         dict(paper="VII",  doi="10.5281/zenodo.25169477", dim="4D", sector="Non-axisym m!=0 KN-AdS4",                      headline="SU(2) 12*pi*G4*I*/r*^4 law, l=1 HR boost, stationary PT-EP & 1D 1/4-BPS tower"),
         dict(paper="VIII", doi="10.5281/zenodo.25305594", dim="4D", sector="Dyonic EM duality & BHZ AdS4",                 headline="Duality-invariant U(1) law, fixed-metric duality PT-EP, flux pinning & BHZ SUSY"),
-        dict(paper="IX",   doi="pending-zenodo-v1.0.0",   dim="5D", sector="Non-axisym (m_phi,m_psi)!=0 CCLP",             headline="Chiral CS 16*pi^2*I_{L,R}/(S*r*^2) law, a=b=0 chiral PT-EP, l=2..4 black resonators & 2D 1/16-BPS tower"),
+        dict(paper="IX",   doi="10.5281/zenodo.25349066", dim="5D", sector="Non-axisym (m_phi,m_psi)!=0 CCLP",             headline="Chiral CS 16*pi^2*I_{L,R}/(S*r*^2) law, a=b=0 chiral PT-EP, l=2..4 black resonators & 2D 1/16-BPS tower"),
     ]
 
     elapsed = time.time() - t0
