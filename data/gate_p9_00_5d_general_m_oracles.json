@@ -1,7 +1,7 @@
 {
   "gate": "P9-00",
   "status": "PASS",
-  "elapsed_sec": 14.76,
+  "elapsed_sec": 22.52,
   "background_oracles": [
     {
       "name": "Unequal-spin CCLP (a=0.20, b=0.35, q=q*)",

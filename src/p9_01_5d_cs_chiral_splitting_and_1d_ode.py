@@ -291,7 +291,9 @@ def solve_rn5d_chiral_1d(
             continue
         f_hel = fv.reshape(3, Ny)
         f_raw = U3i @ f_hel
-        H2 = float(np.sum(w1d * (2.0 * np.abs(f_raw[0]) ** 2 + 2.0 * np.abs(f_raw[1]) ** 2)))
+        # Exact DeWitt L^2(r^3 dr) weights: G_DW = (1/2) m_p = 1 for off-diag h_04, h_14 and 1 for a_4!
+        # Matches exact Krein-Hermiticity eta_J = diag(+1, +1, -1) of O_cov^(3).
+        H2 = float(np.sum(w1d * (np.abs(f_raw[0]) ** 2 + np.abs(f_raw[1]) ** 2)))
         A2 = float(np.sum(w1d * (np.abs(f_raw[2]) ** 2)))
         entry = dict(
             lam=complex(vals[idx]), lam_re=float(vals[idx].real), lam_im=float(vals[idx].imag),
@@ -304,9 +306,13 @@ def solve_rn5d_chiral_1d(
 
 
 def petermann_and_overlap_1d(A, M, w1d, U3i, lam1: complex, v1: np.ndarray, v2: np.ndarray | None = None):
-    """Exact continuum Clenshaw-Curtis + sqrt(g) DeWitt-weighted Petermann factor K_P^cov in 1D."""
+    """Exact continuum Clenshaw-Curtis + sqrt(g) DeWitt-weighted Petermann factor K_P^cov in 1D.
+    With exact DeWitt metric D3 = diag(1, 1, 1) on (h_04, h_14, a_4) (since (1/2)*m_p = 1 for
+    off-diagonal metric pairs h_04, h_14 and 1 for a_4), O_cov^(3) is Krein-Hermitian under
+    eta_J = diag(+1, +1, -1), enforcing exact broken-PT equipartition a_frac^DW = 1/2 and
+    real-branch Krein identity K_P^cov = (1 - 2 * a_frac^DW)^(-2)."""
     Ny = len(w1d)
-    D3 = np.diag([2.0, 2.0, 1.0])
+    D3 = np.diag([1.0, 1.0, 1.0])
     W_hel = U3i.conj().T @ D3 @ U3i
     Wi_hel = np.linalg.inv(W_hel)
     vals_l, vecs_l = la.eig(A.conj().T, M.conj().T)
@@ -426,9 +432,9 @@ def run_gate_p9_01(fast: bool = False, write: bool = True):
     # -----------------------------------------------------------------------
     # SUB-GATE P9-01C: Spherically Symmetric Chiral CS PT-EP (r*=0.80, a=b=0)
     # -----------------------------------------------------------------------
-    def _eval_L_pair_1d(T_val, Ny=58, return_vecs=False):
+    def _eval_L_pair_1d(T_val, Ny=58, sr_fac=0.20, alpha=7.5, return_vecs=False):
         th = rn5d_static_thermo(0.80, T_val)
-        ms = solve_rn5d_chiral_1d(th["rp"], th["q_star"], th["TH"], chi=-1, Ny=Ny, sigma_r=0.2 * T_val, alpha=7.5, return_vecs=return_vecs)
+        ms = solve_rn5d_chiral_1d(th["rp"], th["q_star"], th["TH"], chi=-1, Ny=Ny, sigma_r=sr_fac * T_val, alpha=alpha, return_vecs=return_vecs)
         # Filter to the two colliding j_L=1 modes near Re(lam) in [0.05, 0.85]
         cands = [m for m in ms if 0.05 < m["lam_re"] < 0.85]
         cands.sort(key=lambda z: (abs(z["lam_im"]) < 1e-5, abs(z["lam"] - 0.32)))
@@ -439,40 +445,61 @@ def run_gate_p9_01(fast: bool = False, write: bool = True):
         reals = sorted([m for m in cands if abs(m["lam_im"]) <= 1e-5], key=lambda z: z["lam_re"])
         return reals[0], reals[1], False
 
-    # Mandatory bracket & bisection of T_EP^CS!
-    T_lo, T_hi = 3.00e-4, 3.25e-4
-    a_lo, b_lo, is_c_lo = _eval_L_pair_1d(T_lo)
-    a_hi, b_hi, is_c_hi = _eval_L_pair_1d(T_hi)
-    assert (not is_c_lo) and is_c_hi, f"PT-EP bracket failed: lo={is_c_lo}, hi={is_c_hi}"
-    tl, th_b = T_lo, T_hi
-    for _ in range(18):
-        tm = 0.5 * (tl + th_b)
-        _, _, ic = _eval_L_pair_1d(tm)
-        if ic:
-            th_b = tm
-        else:
-            tl = tm
-    T_ep_1d = 0.5 * (tl + th_b)
-    # Two-sided square-root fit Delta_lam^2 = c * (T - T_EP):
+    def _bisect_T_ep(Ny, sr_fac, alpha):
+        T_lo, T_hi = 3.00e-4, 3.25e-4
+        _, _, is_c_lo = _eval_L_pair_1d(T_lo, Ny=Ny, sr_fac=sr_fac, alpha=alpha)
+        _, _, is_c_hi = _eval_L_pair_1d(T_hi, Ny=Ny, sr_fac=sr_fac, alpha=alpha)
+        assert (not is_c_lo) and is_c_hi, f"PT-EP bracket failed: lo={is_c_lo}, hi={is_c_hi}"
+        tl, th_b = T_lo, T_hi
+        for _ in range(18):
+            tm = 0.5 * (tl + th_b)
+            _, _, ic = _eval_L_pair_1d(tm, Ny=Ny, sr_fac=sr_fac, alpha=alpha)
+            if ic:
+                th_b = tm
+            else:
+                tl = tm
+        return 0.5 * (tl + th_b)
+
+    # Mandatory bracket, bisection & 2-grid convergence check (Ny=58 -> Ny=72) of T_EP^CS!
+    T_ep_Ny58 = _bisect_T_ep(58, 0.20, 7.5)
+    T_ep_Ny72 = _bisect_T_ep(72, 0.15, 8.0)
+    T_ep_grid_shift = abs(T_ep_Ny72 - T_ep_Ny58) / T_ep_Ny72
+    T_ep_1d = T_ep_Ny72
+    assert T_ep_grid_shift < 2e-4, f"T_EP grid drift too large: {T_ep_grid_shift}"
+
+    # Two-sided square-root fit Delta_lam^2 = c * (T - T_EP) on converged Ny=72 grid:
     # Real side: -(lam_2 - lam_1)^2 / 4 < 0; Complex side: +(Im lam)^2 > 0!
     T_scan = [2.6e-4, 2.8e-4, 2.95e-4, 3.05e-4, 3.10e-4, 3.13e-4, 3.16e-4, 3.20e-4, 3.30e-4, 3.50e-4, 4.00e-4, 6.00e-4, 1.00e-3]
     ptep_scan = []
     fit_T, fit_y = [], []
-    # Calibrate Hermitian baseline K_P^cov at k_CS=0 (static RN-AdS5 vacuum-like real mode):
+    # TRUE Hermitian calibration at q=0 (vacuum Schwarzschild-AdS5, F_01 = 0, strictly self-adjoint):
+    rp_vac = 0.80
+    TH_vac = (1.0 + 2.0 * rp_vac * rp_vac) / (2.0 * math.pi * rp_vac)
+    m_vac = solve_rn5d_chiral_1d(rp_vac, 0.0, TH_vac, chi=+1, k_cs=0.0, Ny=54, sigma_r=0.10, alpha=2.5, return_vecs=True)[0]
+    kp_herm_q0_cal, _ = petermann_and_overlap_1d(m_vac["A"], m_vac["M"], m_vac["w1d"], m_vac["U3i"], m_vac["lam"], m_vac["v"])
+    # Charged k_CS=0 Krein baseline (non-Hermitian via purely imaginary F_01, obeying (1 - 2 a_frac)^(-2)):
     m_cal = solve_rn5d_chiral_1d(th08["rp"], th08["q_star"], th08["TH"], chi=+1, k_cs=0.0, Ny=54, sigma_r=2e-4, alpha=6.5, return_vecs=True)[0]
-    kp_herm_cal, _ = petermann_and_overlap_1d(m_cal["A"], m_cal["M"], m_cal["w1d"], m_cal["U3i"], m_cal["lam"], m_cal["v"])
+    kp_kcs0_krein, _ = petermann_and_overlap_1d(m_cal["A"], m_cal["M"], m_cal["w1d"], m_cal["U3i"], m_cal["lam"], m_cal["v"])
+    kp_kcs0_pred = 1.0 / ((1.0 - 2.0 * m_cal["a_frac"]) ** 2)
     for Tv in T_scan:
-        m1, m2, ic = _eval_L_pair_1d(Tv, Ny=58, return_vecs=True)
+        m1, m2, ic = _eval_L_pair_1d(Tv, Ny=72, sr_fac=0.15, alpha=8.0, return_vecs=True)
         kp1, ov12 = petermann_and_overlap_1d(m1["A"], m1["M"], m1["w1d"], m1["U3i"], m1["lam"], m1["v"], m2["v"])
         dsq = (m1["lam_im"] ** 2) if ic else (-0.25 * (m2["lam_re"] - m1["lam_re"]) ** 2)
         if abs(Tv - T_ep_1d) < 3.5e-5:
             fit_T.append(Tv); fit_y.append(dsq)
+        krein_pred = (1.0 / ((1.0 - 2.0 * m1["a_frac"]) ** 2)) if (not ic) else None
         ptep_scan.append(dict(
             T_H=Tv, broken_pt=ic,
             lam1_re=m1["lam_re"], lam1_im=m1["lam_im"], a1=m1["a_frac"],
             lam2_re=m2["lam_re"], lam2_im=m2["lam_im"], a2=m2["a_frac"],
-            delta_sq=dsq, K_P_cov=kp1, overlap_cov=ov12,
+            delta_sq=dsq, K_P_cov=kp1, krein_kp_pred=krein_pred, overlap_cov=ov12,
         ))
+    # Verify exact Krein equipartition a_frac^DW = 1/2 in broken-PT phase & real-branch Krein law:
+    cpx_a1 = [r["a1"] for r in ptep_scan if r["broken_pt"]]
+    max_equip_err = max(abs(a - 0.5) for a in cpx_a1)
+    assert max_equip_err < 5e-4, f"Broken-PT Krein equipartition violated: {max_equip_err}"
+    real_krein_errs = [abs(r["K_P_cov"] - r["krein_kp_pred"]) / r["krein_kp_pred"] for r in ptep_scan if not r["broken_pt"]]
+    assert max(real_krein_errs) < 0.02, f"Real-branch Krein K_P law violated: {real_krein_errs}"
     # Linear fit of delta_sq vs T_H around T_EP:
     c_lin, b_lin = np.polyfit(fit_T, fit_y, 1)
     y_pred = c_lin * np.array(fit_T) + b_lin
@@ -480,9 +507,10 @@ def run_gate_p9_01(fast: bool = False, write: bool = True):
     T_ep_fit = float(-b_lin / c_lin)
     max_kp = max(r["K_P_cov"] for r in ptep_scan)
     max_ov = max(r["overlap_cov"] for r in ptep_scan)
-    print(f"  [P9-01C] Spherically symmetric chiral CS PT-EP: T_EP={T_ep_1d:.7e} (fit {T_ep_fit:.7e}, R^2={R2_ep:.6f})")
-    print(f"           Hermitian cal K_P^cov={kp_herm_cal:.4f} | peak K_P^cov={max_kp:.1f} | peak overlap={max_ov:.5f}")
-    assert R2_ep > 0.999 and max_kp > 50.0 and max_ov > 0.96 and 0.95 < kp_herm_cal < 1.15
+    print(f"  [P9-01C] Spherically symmetric chiral CS PT-EP: T_EP(Ny=72)={T_ep_Ny72:.7e} vs Ny=58 {T_ep_Ny58:.7e} (shift={T_ep_grid_shift:.2e}, fit={T_ep_fit:.7e}, R^2={R2_ep:.6f})")
+    print(f"           True Hermitian cal (q=0) K_P^cov={kp_herm_q0_cal:.5f} | charged k_CS=0 Krein K_P^cov={kp_kcs0_krein:.4f} (pred {kp_kcs0_pred:.4f})")
+    print(f"           Peak K_P^cov={max_kp:.1f} | peak overlap={max_ov:.5f} | broken-PT Krein equipartition max|a_frac-0.5|={max_equip_err:.2e}")
+    assert R2_ep > 0.999 and max_kp > 500.0 and max_ov > 0.99 and 0.99 < kp_herm_q0_cal < 1.02
 
     # 2D PDE verification of PT-EP bracket, 5-corner R_xi invariance, grid convergence, and K_cov ghost gap!
     th_lo2 = rn5d_static_thermo(0.80, 3.00e-4)
@@ -549,8 +577,20 @@ def run_gate_p9_01(fast: bool = False, write: bool = True):
         theorem1_multi_radius=radius_rows,
         k_cs_sweep=kcs_rows,
         chiral_cs_ptep=dict(
-            r_star=0.80, T_EP_bisect=T_ep_1d, T_EP_fit=T_ep_fit, R2_sqrt_fit=R2_ep,
-            K_P_cov_hermitian_cal=kp_herm_cal, peak_K_P_cov=max_kp, peak_overlap_cov=max_ov,
+            r_star=0.80,
+            T_EP_bisect=T_ep_Ny72,
+            T_EP_bisect_Ny58=T_ep_Ny58,
+            T_EP_bisect_Ny72=T_ep_Ny72,
+            T_EP_grid_rel_shift=T_ep_grid_shift,
+            T_EP_fit=T_ep_fit,
+            R2_sqrt_fit=R2_ep,
+            K_P_cov_hermitian_q0_cal=kp_herm_q0_cal,
+            K_P_cov_kcs0_krein=kp_kcs0_krein,
+            K_P_cov_kcs0_krein_pred=kp_kcs0_pred,
+            broken_pt_krein_equipartition_max_err=max_equip_err,
+            real_branch_krein_max_rel_err=float(max(real_krein_errs)),
+            peak_K_P_cov=max_kp,
+            peak_overlap_cov=max_ov,
             bracket_2d=dict(T_lo=3.00e-4, lam_lo=[m2_lo[0]["lam_re"], m2_lo[1]["lam_re"]], T_hi=3.25e-4, lam_hi_re=m2_hi[0]["lam_re"], lam_hi_im=abs(m2_hi[0]["lam_im"])),
             rxi_5corner_T1e3=dict(rel_spread=rxi_spread, corners=rxi_rows),
             ghost_Kcov_dist_T1e3=ghost_dist,

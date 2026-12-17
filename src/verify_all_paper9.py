@@ -75,6 +75,11 @@ def verify_archived_datasets():
     assert recomp_rxi_p1 < 2e-4 and abs(recomp_rxi_p1 - d1["chiral_cs_ptep"]["rxi_5corner_T1e3"]["rel_spread"]) < 1e-12
     assert d1["chiral_cs_ptep"]["R2_sqrt_fit"] > 0.9999
     assert d1["chiral_cs_ptep"]["peak_K_P_cov"] > 500.0 and d1["chiral_cs_ptep"]["peak_overlap_cov"] > 0.99
+    assert 0.99 < d1["chiral_cs_ptep"]["K_P_cov_hermitian_q0_cal"] < 1.02
+    assert d1["chiral_cs_ptep"]["T_EP_grid_rel_shift"] < 2e-4
+    # Recompute exact Krein equipartition a_frac^DW = 1/2 from raw broken-PT scan rows!
+    cpx_rows = [r for r in d1["chiral_cs_ptep"]["scan_1d"] if r["broken_pt"]]
+    assert len(cpx_rows) >= 5 and max(abs(r["a1"] - 0.5) for r in cpx_rows) < 5e-4
     assert d1["chiral_cs_ptep"]["ghost_Kcov_dist_T1e3"] > 1.0
     assert d1["cclp_rotational_lifting"]["equal_025_025"]["su2_L_rel_diff"] < 1e-4
     assert d1["cclp_rotational_lifting"]["unequal_020_035"]["lifting_mag"] > 0.20
@@ -93,9 +98,13 @@ def verify_archived_datasets():
     assert d2["vacuum_black_resonator_tower"]["l2_ghost_Kcov_dist"] > 0.5
     assert abs(d2["charged_l2_black_resonator"]["crossing_11"]["a_c"] - d2["charged_l2_black_resonator"]["crossing_20"]["a_c"]) < 1e-6
     un_s = d2["charged_l2_black_resonator"]["unequal_spin_breaking"]["sectors"]
-    assert un_s["+2,0"]["lam_re"] < 0.0 < un_s["0,+2"]["lam_re"]
+    assert un_s["+2,0"]["lam_re"] < 0.0 < un_s["0,+2"]["lam_re"] < 0.90
+    for tag in ("+2,0", "+1,+1", "0,+2"):
+        assert un_s[tag]["r_peak"] < 3.0 and un_s[tag]["B_res"] < 1e-3
     for row in d2["stationary_nt0_ptep_audit"]["grid_tests"]:
         assert row["n_subcontinuum_cpx"] == 0
+    for lbl_n, srow in d2["stationary_nt0_ptep_audit"]["near_extremal_116bps_audit"]["sectors"].items():
+        assert srow["n_subcontinuum_cpx"] == 0
 
     # 4. Gate P9-03 raw-array recomputations
     pi3 = d3["pinned_sign_intertwining"]
@@ -109,7 +118,7 @@ def verify_archived_datasets():
         assert tr["T_1e3"]["abs_lam"] < 0.65 * tr["T_3e3"]["abs_lam"] and tr["T_1e3"]["gtr"] < 2e-3
     assert rb3["equal_vs_unequal_split"]["equal_rel_diff"] < 5e-4
     assert rb3["equal_vs_unequal_split"]["unequal_rel_split"] > 0.04
-    assert all(r["abs_lam"] < 0.12 and r["gtr"] < 5e-3 for r in rb3["complete_matsubara_m32_m12"])
+    assert all(r["abs_lam"] < 0.12 and r["gtr"] < 5e-3 and r["r_peak"] < 4.0 for r in rb3["complete_matsubara_m32_m12"])
     cs3 = d3["complex_susy_cclp_saddle"]
     assert cs3["holonomy_err"] < 1e-8 and cs3["einstein_err"] < 1e-13
     assert 5.15 < cs3["sectors"]["SU111_(+1/2,+1/2)_n32"]["abs_over_TH"] < 5.40

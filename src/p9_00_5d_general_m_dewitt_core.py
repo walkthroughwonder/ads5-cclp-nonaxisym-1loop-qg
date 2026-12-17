@@ -1114,8 +1114,9 @@ def covariant_petermann_and_overlap_5d(A, M, meta: dict, lam1: complex, v1: np.n
     Ny, Nx = meta["Ny"], meta["Nx"]
     w2d = meta["w2d"]
     U20i_j, U20_j = meta["U20i_j"], meta["U20_j"]
-    # Pointwise Hermitian metric W_hel(th_j) = U20i(th_j)^H @ diag(MULT15, 1_5) @ U20i(th_j)
-    D20 = np.diag(np.concatenate([MULT15_5D, np.ones(5)]))
+    # Exact positive-definite DeWitt-weighted Hermitian metric:
+    # G_DW has (1/2)*m_p on h_{ab} (1/2 diagonal, 1 off-diagonal) and 1 on a_c
+    D20 = np.diag(np.concatenate([0.5 * MULT15_5D, np.ones(5)]))
     W_j = np.einsum("jab,bc,jcd->jad", U20i_j.conj().transpose(0, 2, 1), D20, U20i_j)
     Wi_j = np.linalg.inv(W_j)
 
@@ -1151,7 +1152,7 @@ def solve_5d_general_m_modes(
     vals, vecs = vals[order], vecs[:, order]
 
     w2d, U20i_j, r_grid = meta["w2d"], meta["U20i_j"], meta["r_grid"]
-    D20_diag = np.concatenate([MULT15_5D, np.ones(5)])
+    D20_diag = np.concatenate([0.5 * MULT15_5D, np.ones(5)])
     modes = []
     for idx in range(len(vals)):
         v = vecs[:, idx]
@@ -1159,21 +1160,17 @@ def solve_5d_general_m_modes(
         b_res = float(np.linalg.norm(B @ v) / max(np.linalg.norm(fv), 1e-30))
         F_hel = fv.reshape(20, Ny, Nx)
         F_raw = np.einsum("jab,bij->aij", U20i_j, F_hel)
-        H2 = float(np.sum(w2d[None, :, :] * MULT15_5D[:, None, None] * (np.abs(F_raw[:15]) ** 2)))
+        H2 = float(np.sum(w2d[None, :, :] * (0.5 * MULT15_5D)[:, None, None] * (np.abs(F_raw[:15]) ** 2)))
         A2 = float(np.sum(w2d[None, :, :] * (np.abs(F_raw[15:]) ** 2)))
         tr_f = np.sum(F_raw[[SYM_IDX_5D[c, c] for c in range(5)]], axis=0)
-        tr_frac = float(np.sum(w2d * (np.abs(tr_f) ** 2)) / max(5.0 * (H2 + A2), 1e-30))
-        # Exact covariant bilinear DeWitt norm <Phi, G_DW Phi>_bil / ||Phi||_L2^2
-        # Phase-aligned to largest component for real backgrounds (cf. Papers V, VIII)
+        tr_frac = float(np.sum(w2d * (np.abs(tr_f) ** 2)) / max(10.0 * (H2 + A2), 1e-30))
+        # Exact covariant bilinear DeWitt norm <Phi, G_DW Phi>_bil / ||Phi||_DW^2
+        # using G_DW_20_E directly: <h, G_DW h> = (1/2) h_{ab} h^{ab} - (1/4) h^2, <a, G_DW a> = a_c a^c.
+        # Phase-aligned to largest component for real backgrounds (cf. Papers V, VIII).
         i_max = int(np.argmax(np.abs(F_raw)))
         ph = np.exp(-1.0j * np.angle(F_raw.reshape(-1)[i_max]))
         Fr = F_raw * ph
-        tr_r = tr_f * ph
-        dw_num = complex(
-            np.sum(w2d[None, :, :] * MULT15_5D[:, None, None] * (Fr[:15] ** 2))
-            - 0.5 * np.sum(w2d * (tr_r ** 2))
-            + np.sum(w2d[None, :, :] * (Fr[15:] ** 2))
-        )
+        dw_num = complex(np.einsum("ij,aij,ab,bij->", w2d, Fr, G_DW_20_E, Fr))
         dw_bil = float(np.real(dw_num) / max(H2 + A2, 1e-30))
         rad_prof = np.sum(w2d[None, :, :] * D20_diag[:, None, None] * (np.abs(F_raw) ** 2), axis=(0, 2))
         r_peak = float(np.real(r_grid[int(np.argmax(rad_prof))]))

@@ -190,12 +190,17 @@ def render_figure():
     ax = axes[1, 1]
     rb = d3["real_near_bps_unequal"]
     # Plot all verified 2D (m_phi, m_psi) lattice sectors on unequal-spin CCLP (0.20, 0.35), T_H=1e-3
+    def _fmt_sci(val: float) -> str:
+        exp = int(math.floor(math.log10(abs(val))))
+        mant = val / (10.0 ** exp)
+        return f"{mant:.1f}\\times 10^{{{exp}}}"
+
     # Category 1: Horizon SU(1,1|1) zero mode (+1/2,+1/2)
     m_su = rb["horizon_su111_n32"]
     ax.scatter([0.5], [0.5], s=260, c="#a93226", marker="*", edgecolors="black", linewidths=0.8, zorder=6,
                label=r"Horizon $\mathrm{SU}(1,1|1)$ singlet ($|n_\tau|\geq \frac{3}{2}$ only)")
     ax.annotate(
-        f"$({{+}}\\frac{{1}}{{2}},{{+}}\\frac{{1}}{{2}})$\n$7.89T_H$",
+        f"$({{+}}\\frac{{1}}{{2}},{{+}}\\frac{{1}}{{2}})$\n${m_su['abs_over_TH']:.2f}T_H$",
         xy=(0.5, 0.5), xytext=(0.75, 0.15), fontsize=7.5, color="#7b241c",
         arrowprops=dict(arrowstyle="->", lw=0.8, color="#7b241c"),
     )
@@ -208,9 +213,9 @@ def render_figure():
     for r in rb["bulk_2d_tower"]:
         val = r["T_1e3"]["abs_lam"]
         gt = r["T_1e3"]["gtr"]
-        dx_o, dy_o = (0.0, -0.34) if r["m_psi"] > -2.2 else (0.0, 0.25)
-        ax.text(r["m_phi"] + dx_o, r["m_psi"] + dy_o, f"$|\\lambda|={val:.3f}$\n$g_{{\\mathrm{{tr}}}}={gt:.0e}$",
-                ha="center", va="center", fontsize=6.8, color="#0e6251")
+        dx_o, dy_o = (0.0, -0.34) if r["m_psi"] > -2.2 else (0.0, 0.27)
+        ax.text(r["m_phi"] + dx_o, r["m_psi"] + dy_o, f"$|\\lambda|={val:.3f}$\n$g_{{\\mathrm{{tr}}}}={_fmt_sci(gt)}$",
+                ha="center", va="center", fontsize=6.4, color="#0e6251")
 
     # Category 3: Bulk-resolved O(1) gapped controls
     gc = rb["gapped_controls"]

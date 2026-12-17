@@ -3,8 +3,8 @@
 Paper IX — Gate P9-04 (`p9_04_analytic_5d_cs_thermo_and_ledger.py`):
 ====================================================================
 Exact Zero-FD Analytic 5D Chern-Simons Chiral Thermodynamics (Theorem 1 & BMPV
-AdS5 Regulator Limit I_L -> (pi/2) L^2 / G_5), Complex-Step 2x2 Angular
-Susceptibility Matrix chi_{J_i J_j}(a, b), Strict Cross-Gate Programmatic
+AdS5 Regulator Limit I_L -> (pi/2) L^4 / G_5), Complex-Step 3x3 Fixed-T_H
+Susceptibility Matrix chi_{IJ}(a, b), Strict Cross-Gate Programmatic
 Assertions across P9-00..P9-03, and Unified Papers I-IX Master Ledger.
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ import p9_00_5d_general_m_dewitt_core as p9
 def exact_static_rn5d_chiral_thermo(r_star: float, g: float = 1.0):
     """Exact closed-form static 5D RN-AdS5 chiral moments of inertia I_R, I_L and Theorem 1 slopes.
     Proves exact BMPV flat-space regulator limit:
-      lim_{r_* -> 0} I_L(r_*) = (pi / (2 g^2)),   I_R(r_*) ~ (3 pi / 8) r_*^4,
+      lim_{r_* -> 0} I_L(r_*) = (pi / (2 g^4)),   I_R(r_*) ~ (3 pi / 8) r_*^4,
       I_L(r_*) / I_R(r_*) ~ (4 / 3) * (L / r_*)^4 -> infinity!"""
     g2 = g * g
     x = g * r_star

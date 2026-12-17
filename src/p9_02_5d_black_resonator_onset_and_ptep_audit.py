@@ -204,25 +204,28 @@ def run_gate_p9_02(fast: bool = False, write: bool = True):
         m0 = _lowest_phys_mode(bh_a, 1, 1, Ny=22, Nx=6, sigma_shift=-0.1)
         chg_curve.append(dict(a=av, Om_H=float(bh_a.Om1.real), T_H=float(bh_a.TH.real), lam_re=m0["lam_re"], a_frac=m0["a_frac"], B_res=m0["B_res"]))
 
-    # Unequal-spin l=2 breaking at (a=0.28, b=0.21, rp=0.50, q=0.15): (+2,0) vs (+1,+1) vs (0,+2)!
-    bh_uneq = p9.CCLP5DGeometry.from_rp_a_b_q(0.50, 0.28, 0.21, 0.15)
+    # Unequal-spin l=2 breaking at (a=0.26, b=0.23, rp=0.50, q=0.15): (+2,0) vs (+1,+1) vs (0,+2)!
+    # All three genuine discrete l=2 modes lie strictly below the AdS5 Maxwell continuum edge lambda_cont=1!
+    bh_uneq = p9.CCLP5DGeometry.from_rp_a_b_q(0.50, 0.26, 0.23, 0.15)
     uneq_l2 = {}
-    for mp, ms, tag, sh in [(2, 0, "+2,0", -0.5), (1, 1, "+1,+1", 0.0), (0, 2, "0,+2", 0.4)]:
+    for mp, ms, tag, sh in [(2, 0, "+2,0", -0.5), (1, 1, "+1,+1", 0.0), (0, 2, "0,+2", 0.5)]:
         mu = _lowest_phys_mode(bh_uneq, mp, ms, Ny=Ny_std, Nx=Nx_std, sigma_shift=sh)
-        uneq_l2[tag] = dict(lam_re=mu["lam_re"], B_res=mu["B_res"], a_frac=mu["a_frac"])
+        uneq_l2[tag] = dict(lam_re=mu["lam_re"], B_res=mu["B_res"], a_frac=mu["a_frac"], r_peak=mu["r_peak"])
     print(
-        f"  [P9-02B] Unequal-spin (a=0.28,b=0.21,q=0.15) Om1={bh_uneq.Om1.real:.4f}, Om2={bh_uneq.Om2.real:.4f}: "
-        f"(+2,0)={uneq_l2['+2,0']['lam_re']:+.5f} < (+1,+1)={uneq_l2['+1,+1']['lam_re']:+.5f} < (0,+2)={uneq_l2['0,+2']['lam_re']:+.5f}"
+        f"  [P9-02B] Unequal-spin (a=0.26,b=0.23,q=0.15) Om1={bh_uneq.Om1.real:.4f}, Om2={bh_uneq.Om2.real:.4f}: "
+        f"(+2,0)={uneq_l2['+2,0']['lam_re']:+.5f} (r_pk={uneq_l2['+2,0']['r_peak']:.3f}) < "
+        f"(+1,+1)={uneq_l2['+1,+1']['lam_re']:+.5f} (r_pk={uneq_l2['+1,+1']['r_peak']:.3f}) < "
+        f"(0,+2)={uneq_l2['0,+2']['lam_re']:+.5f} (r_pk={uneq_l2['0,+2']['r_peak']:.3f})"
     )
-    assert uneq_l2["+2,0"]["lam_re"] < uneq_l2["+1,+1"]["lam_re"] < uneq_l2["0,+2"]["lam_re"]
+    assert uneq_l2["+2,0"]["lam_re"] < uneq_l2["+1,+1"]["lam_re"] < uneq_l2["0,+2"]["lam_re"] < 0.90
     assert uneq_l2["+2,0"]["lam_re"] < 0.0 and uneq_l2["0,+2"]["lam_re"] > 0.0
+    for tag in ("+2,0", "+1,+1", "0,+2"):
+        assert uneq_l2[tag]["r_peak"] < 3.0 and uneq_l2[tag]["B_res"] < 1e-3, f"Continuum contamination in {tag}: {uneq_l2[tag]}"
 
     # -----------------------------------------------------------------------
     # SUB-GATE P9-02C: Honest Stationary Charged n_tau=0 5D PT-EP Falsification Audit
     # -----------------------------------------------------------------------
-    # Check r_+=0.60, q=0.35, a=b=0.22 in (+1,0) across grid stretches sr=0.15 vs 0.30,
-    # proving the complex pair sits strictly ABOVE the AdS5 Maxwell continuum edge lambda_cont=1
-    # and drifts with grid stretching (no sub-continuum stationary n_tau=0 PT-EP in 5D!).
+    # 1. Moderate-charge multi-grid check at (r_+=0.60, q=0.35, a=b=0.22) in (+1,0)
     bh_nt0 = p9.CCLP5DGeometry.from_rp_a_b_q(0.60, 0.22, 0.22, 0.35)
     nt0_audit = []
     for sr_t, al_t, Ny_t in [(0.15, 2.5, 22), (0.30, 2.5, 24), (0.15, 3.5, 26)]:
@@ -237,13 +240,40 @@ def run_gate_p9_02(fast: bool = False, write: bool = True):
             lowest_cpx_re=c0["lam_re"] if c0 else None,
             lowest_cpx_im=abs(c0["lam_im"]) if c0 else None,
             lowest_cpx_afrac=c0["a_frac"] if c0 else None,
+            lowest_cpx_rpeak=c0["r_peak"] if c0 else None,
         ))
         c_str = f"{c0['lam_re']:.5f}+-{abs(c0['lam_im']):.5f}i (a={c0['a_frac']:.2f})" if c0 else "NONE"
         print(
-            f"  [P9-02C] Stationary n_tau=0 audit (Ny={Ny_t}, sr={sr_t}, al={al_t}): "
+            f"  [P9-02C] Stationary n_tau=0 moderate audit (Ny={Ny_t}, sr={sr_t}, al={al_t}): "
             f"sub_continuum_cpx={len(sub_cpx)} | lowest_cpx={c_str}"
         )
         assert len(sub_cpx) == 0
+
+    # 2. Near-extremal 1/16-BPS CCLP multi-sector stationary n_tau=0 check:
+    # (a=b=0.25, q=q*=0.78125, T_H=1e-2) in BOTH (+1,0) and (+1,-1)
+    rp_ne, q_ne, _ = p9.rp_for_near_bps_TH(0.25, 0.25, 1e-2)
+    bh_ne = p9.CCLP5DGeometry.from_rp_a_b_q(rp_ne, 0.25, 0.25, q_ne)
+    ne_sectors = {}
+    for mp_n, ms_n, lbl_n in [(1, 0, "+1,0"), (1, -1, "+1,-1")]:
+        ms_ne = p9.solve_5d_general_m_modes(bh_ne, 0, mp_n, ms_n, Ny=26, Nx=6, sigma_r=0.05, alpha=4.0, uv_pow=2, sigma_shift=0.3, k_eigs=12)
+        phys_ne = [m for m in ms_ne if m["B_res"] < 0.05]
+        cpx_ne = [m for m in phys_ne if abs(m["lam_im"]) > 1e-3]
+        sub_ne = [m for m in cpx_ne if m["lam_re"] < 1.0]
+        reals_ne = sorted([m for m in phys_ne if abs(m["lam_im"]) <= 1e-3 and m["lam_re"] < 1.0], key=lambda z: z["lam_re"])
+        c0_ne = min(cpx_ne, key=lambda z: z["lam_re"]) if cpx_ne else None
+        ne_sectors[lbl_n] = dict(
+            n_subcontinuum_cpx=len(sub_ne),
+            subcontinuum_real_lams=[m["lam_re"] for m in reals_ne[:3]],
+            lowest_cpx_re=c0_ne["lam_re"] if c0_ne else None,
+            lowest_cpx_im=abs(c0_ne["lam_im"]) if c0_ne else None,
+            lowest_cpx_afrac=c0_ne["a_frac"] if c0_ne else None,
+            lowest_cpx_rpeak=c0_ne["r_peak"] if c0_ne else None,
+        )
+        print(
+            f"  [P9-02C] Near-extremal 1/16-BPS n_tau=0 ({lbl_n}, T=1e-2): "
+            f"sub_continuum_cpx={len(sub_ne)} | discrete_reals={[round(x, 5) for x in ne_sectors[lbl_n]['subcontinuum_real_lams']]}"
+        )
+        assert len(sub_ne) == 0
 
     elapsed = time.time() - t0
     out = dict(
@@ -258,12 +288,13 @@ def run_gate_p9_02(fast: bool = False, write: bool = True):
             rp=0.50, q=0.15, crossing_11=chg_11, crossing_20=chg_20, degeneracy_diff=chg_deg,
             rxi_5corner=dict(spread=rxi_sp_q, corners=chg_rxi),
             curve_11=chg_curve,
-            unequal_spin_breaking=dict(a=0.28, b=0.21, Om1=float(bh_uneq.Om1.real), Om2=float(bh_uneq.Om2.real), sectors=uneq_l2),
+            unequal_spin_breaking=dict(a=0.26, b=0.23, Om1=float(bh_uneq.Om1.real), Om2=float(bh_uneq.Om2.real), sectors=uneq_l2),
         ),
         stationary_nt0_ptep_audit=dict(
             rp=0.60, q=0.35, a=0.22, b=0.22,
-            finding="NO sub-continuum stationary n_tau=0 PT-EP in 5D; all complex n_tau=0 modes lie above AdS5 Maxwell continuum edge lambda_cont=1 and drift under grid stretching.",
+            finding="NO sub-continuum stationary n_tau=0 PT-EP in 5D across both moderate-charge and near-extremal 1/16-BPS sectors; all complex n_tau=0 modes lie above AdS5 Maxwell continuum edge lambda_cont=1 and drift under grid stretching.",
             grid_tests=nt0_audit,
+            near_extremal_116bps_audit=dict(a=0.25, b=0.25, q=q_ne, T_H=1e-2, rp=rp_ne, sectors=ne_sectors),
         ),
     )
     if write:

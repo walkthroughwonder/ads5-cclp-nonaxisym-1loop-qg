@@ -51,7 +51,19 @@ import p9_00_5d_general_m_dewitt_core as p9
 # ===========================================================================
 # 1. Exact Spectral Grids & Horizon-Regular CCLP Geometry
 # ===========================================================================
-def cheb_radau_right(N: int, lo: float, hi: float):
+def _interpolatory_quad_weights(z: np.ndarray, lo: float, hi: float) -> np.ndarray:
+    """Exact interpolatory Chebyshev quadrature weights on arbitrary distinct nodes z in [-1, 1],
+    scaled to [lo, hi] (machine-exact for all polynomials of degree < len(z))."""
+    N = len(z)
+    theta = np.arccos(np.clip(z, -1.0, 1.0))
+    k = np.arange(N)
+    T = np.cos(np.outer(k, theta))
+    m = np.array([2.0 / (1.0 - kk * kk) if kk % 2 == 0 else 0.0 for kk in k], dtype=np.float64)
+    w = np.linalg.solve(T, m)
+    return 0.5 * (hi - lo) * w
+
+
+def cheb_radau_right(N: int, lo: float, hi: float, return_weights: bool = False):
     j = np.arange(N)
     th = 2.0 * math.pi * j / (2 * N - 1)
     z = np.cos(th)
@@ -67,10 +79,14 @@ def cheb_radau_right(N: int, lo: float, hi: float):
     D = (w[None, :] / w[:, None]) / Z
     np.fill_diagonal(D, 0.0)
     D[np.arange(N), np.arange(N)] = -np.sum(D, axis=1)
-    return 0.5 * (lo + hi) + 0.5 * (hi - lo) * z, D * (2.0 / (hi - lo))
+    x = 0.5 * (lo + hi) + 0.5 * (hi - lo) * z
+    Dx = D * (2.0 / (hi - lo))
+    if return_weights:
+        return x, Dx, _interpolatory_quad_weights(z, lo, hi)
+    return x, Dx
 
 
-def cheb_gauss_interval(N: int, lo: float, hi: float):
+def cheb_gauss_interval(N: int, lo: float, hi: float, return_weights: bool = False):
     k = np.arange(N)
     ang = (2.0 * k + 1.0) * math.pi / (2.0 * N)
     z = np.cos(ang)
@@ -80,7 +96,11 @@ def cheb_gauss_interval(N: int, lo: float, hi: float):
     D = (w[None, :] / w[:, None]) / Z
     np.fill_diagonal(D, 0.0)
     D -= np.diag(np.sum(D, axis=1))
-    return 0.5 * (lo + hi) + 0.5 * (hi - lo) * z, D * (2.0 / (hi - lo))
+    x = 0.5 * (lo + hi) + 0.5 * (hi - lo) * z
+    Dx = D * (2.0 / (hi - lo))
+    if return_weights:
+        return x, Dx, _interpolatory_quad_weights(z, lo, hi)
+    return x, Dx
 
 
 class ExactHorizonRegCCLP5D(p9.CCLP5DGeometry):
@@ -228,10 +248,10 @@ def solve_gravitino_cclp(
     kap = bh.kappa
     Om1, Om2 = bh.Om1, bh.Om2
     zeta_max = math.sqrt((r_max - float(rp.real)) / (r_max - float(rp.real) + c_scale))
-    zeta, Dzeta = cheb_radau_right(Nr, 0.0, zeta_max)
+    zeta, Dzeta, wz = cheb_radau_right(Nr, 0.0, zeta_max, return_weights=True)
     r_grid = rp + c_scale * (zeta ** 2) / (1.0 - zeta ** 2)
     Dr = np.diag(((1.0 - zeta ** 2) ** 2) / (2.0 * c_scale * zeta)) @ Dzeta
-    th_grid, Dth = cheb_gauss_interval(Nth, 0.0, 0.5 * math.pi)
+    th_grid, Dth, wth = cheb_gauss_interval(Nth, 0.0, 0.5 * math.pi, return_weights=True)
 
     kt = 1.0j * n_tau * kap - Om1 * m_phi - Om2 * m_psi
     kp = 1.0j * m_phi; ks = 1.0j * m_psi
@@ -253,10 +273,12 @@ def solve_gravitino_cclp(
     ev_12 = ev_12[np.argsort(np.abs(ev_12))]
 
     TH_abs = float(abs(bh.TH))
-    # Covariant radial-polar weight |det_e| * |dr/dzeta| for true bulk vs throat localization!
+    # Exact covariant radial-polar density |det_e| * |dr/dzeta| (for peak) and
+    # exact Chebyshev-Radau/Gauss quadrature weight * |det_e| * |dr/dzeta| (for mean radius)!
     dr_dz = 2.0 * c_scale * zeta / ((1.0 - zeta ** 2) ** 2)
     det_2d = np.abs(sys_g["det_e"]).reshape(Nr, Nth)
-    w_cov = det_2d * np.abs(dr_dz)[:, None]
+    w_dens = det_2d * np.abs(dr_dz)[:, None] * wth[None, :]
+    w_quad = w_dens * wz[:, None]
     modes = []
     for i in range(min(6, len(ev_RS))):
         lam = complex(ev_RS[i])
@@ -266,10 +288,11 @@ def solve_gravitino_cclp(
         gtr = float(np.linalg.norm(gdot) / max(math.sqrt(5.0) * np.linalg.norm(v_full), 1e-30))
         d12 = float(np.min(np.abs(ev_12 - lam)))
         v_arr = v_full.reshape(20, Nr, Nth)
-        rad_cov = np.sum(w_cov[None, :, :] * (np.abs(v_arr) ** 2), axis=(0, 2))
+        rad_dens = np.sum(w_dens[None, :, :] * (np.abs(v_arr) ** 2), axis=(0, 2))
+        rad_quad = np.sum(w_quad[None, :, :] * (np.abs(v_arr) ** 2), axis=(0, 2))
         r_re = np.real(r_grid)
-        r_pk = float(r_re[int(np.argmax(rad_cov))])
-        r_mean = float(np.sum(rad_cov * r_re) / max(float(np.sum(rad_cov)), 1e-30))
+        r_pk = float(r_re[int(np.argmax(rad_dens))])
+        r_mean = float(np.sum(rad_quad * r_re) / max(float(np.sum(rad_quad)), 1e-30))
         modes.append(dict(
             lam_re=float(lam.real), lam_im=float(lam.imag),
             abs_lam=float(abs(lam)), abs_over_TH=float(abs(lam) / TH_abs),
@@ -367,12 +390,13 @@ def run_gate_p9_03(fast: bool = False, write: bool = True):
     assert eq_split < 5e-4 and uneq_split > 0.04
 
     # 3. Complete Matsubara tower at (-3/2, -1/2) across n_tau in {-1/2, +1/2, +3/2, +5/2} => 0 * ln T_H!
+    # Converged bulk-resolved grid (Nr=32, Nth=8, c_scale=0.20, r_max=30.0) so n_tau=+5/2 is cleanly bulk-peaked!
     matsubara_rows = []
     for nt_m in [-0.5, +0.5, +1.5, +2.5]:
-        mm = solve_gravitino_cclp(bh_real, nt_m, -1.5, -0.5, Nr=26, Nth=8, c_scale=0.30, r_max=18.0)["modes"][0]
-        matsubara_rows.append(dict(n_tau=nt_m, **mm))
-    print("  [P9-03B] Complete Matsubara (-3/2,-1/2): " + " | ".join(f"n={r['n_tau']:+.1f}:{r['lam_re']:+.4f}{r['lam_im']:+.4f}i(gtr={r['gtr']:.1e})" for r in matsubara_rows))
-    assert all(r["abs_lam"] < 0.12 and r["gtr"] < 5e-3 for r in matsubara_rows)
+        mm = solve_gravitino_cclp(bh_real, nt_m, -1.5, -0.5, Nr=32, Nth=8, c_scale=0.20, r_max=30.0)["modes"][0]
+        matsubara_rows.append(dict(n_tau=nt_m, Nr=32, Nth=8, c_scale=0.20, r_max=30.0, **mm))
+    print("  [P9-03B] Complete Matsubara (-3/2,-1/2) [32x8, c=0.20, r_max=30]: " + " | ".join(f"n={r['n_tau']:+.1f}:{r['lam_re']:+.4f}{r['lam_im']:+.4f}i(gtr={r['gtr']:.1e},r_pk={r['r_peak']:.2f})" for r in matsubara_rows))
+    assert all(r["abs_lam"] < 0.12 and r["gtr"] < 5e-3 and r["r_peak"] < 4.0 for r in matsubara_rows)
 
     # 4. r_max & grid convergence on (-3/2, -1/2) and (-3/2, -3/2)
     conv_sched = [(24, 8, 0.30, 10.0), (28, 10, 0.30, 18.0)] if fast else [(24, 8, 0.30, 10.0), (28, 10, 0.30, 18.0), (32, 10, 0.20, 30.0)]
